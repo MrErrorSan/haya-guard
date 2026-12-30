@@ -1,0 +1,66 @@
+// Shown over the browser window: a question before a private window, or a reminder after something was closed.
+import { Theme } from "theme.slint";
+import { Words } from "text.slint";
+import { Eye } from "eye.slint";
+import { Btn, Heading, Muted, QuoteText, Quote, Page } from "controls.slint";
+
+export enum PromptKind { private-window, page-closed, app-closed }
+
+export component Prompt inherits Window {
+    title: Words.app-name;
+    icon: @image-url("../assets/haya-guard.svg");
+    background: Theme.bg;
+    default-font-family: "Segoe UI";
+    no-frame: true;
+    always-on-top: true;
+    in property <PromptKind> kind;
+    in property <Quote> quote;
+    in property <int> left;
+    callback done(bool);
+    preferred-width: 560px;
+    preferred-height: 480px;
+
+    forward-focus: first;
+    // Scrolls when the browser window is too small for a long reminder
+    Page {
+        pad: 24px;
+        centered: true;
+        HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                width: min(620px, root.width - 48px);
+                spacing: 20px;
+                HorizontalLayout { alignment: center; Eye { closed: true; width: 64px; height: 64px; } }
+                QuoteText { quote: root.quote; centered: true; }
+                VerticalLayout {
+                    spacing: 6px;
+                    padding-top: 8px;
+                    Heading {
+                        font-size: 20px;
+                        horizontal-alignment: center;
+                        text: root.kind == PromptKind.private-window ? Words.private-title : root.kind == PromptKind.page-closed ? Words.blocked-title : Words.app-closed-title;
+                    }
+                    Muted {
+                        horizontal-alignment: center;
+                        text: root.kind == PromptKind.private-window ? Words.private-detail : root.kind == PromptKind.page-closed ? Words.blocked-detail : Words.app-closed-detail;
+                    }
+                }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 12px;
+                    first := Btn {
+                        primary: true;
+                        text: root.kind == PromptKind.private-window ? Words.private-close : Words.close-in(root.left);
+                        enabled: root.kind == PromptKind.private-window || root.left <= 0;
+                        clicked => { root.done(false); }
+                    }
+                    if root.kind == PromptKind.private-window: Btn {
+                        text: Words.next-in(root.left);
+                        enabled: root.left <= 0;
+                        clicked => { root.done(true); }
+                    }
+                }
+            }
+        }
+    }
+}

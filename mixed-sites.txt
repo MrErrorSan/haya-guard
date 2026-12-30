@@ -1,0 +1,14 @@
+# Useful sites that also host 18+ material. The extension hides explicit items inside them.
+# Everything in allow-sites.txt is treated as mixed too. Built into the app: make and install a new setup after editing.
+deviantart.com
+github.com
+gitlab.com
+npmjs.com
+huggingface.co
+reddit.com
+pinterest.com
+artstation.com
+behance.net
+tumblr.com
+wallhaven.cc
+x.com

@@ -1,0 +1,21 @@
+# Non-adult sites the family DNS blocks by category. They use the malware-only DNS (1.1.1.2) instead.
+# One domain per line; subdomains are covered. Never add an 18+ site. Built into the app: make and install a new setup after editing.
+fitgirl-repacks.site
+1337x.to
+thepiratebay.org
+nyaa.si
+eztvx.to
+yts.mx
+yts.lt
+limetorrents.lol
+kickasstorrents.to
+torlock.com
+rutracker.org
+rutor.info
+linuxtracker.org
+yts.pw
+limetorrents.fun
+1337x.st
+x1337x.ws
+x1337x.eu
+x1337x.cc

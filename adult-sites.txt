@@ -1,0 +1,5 @@
+# 18+ sites the family DNS misses. Add one per line; subdomains are covered. Built into the app: make and install a new setup after editing.
+toongod.org
+manga18.us
+toonily.com
+sukebei.nyaa.si

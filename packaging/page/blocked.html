@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<!-- The watcher knows its own page by this title (PAGE_TITLE in engine/src/win/watcher.rs) -->
+<title>Haya Guard</title>
+<style>
+  /* Olive and oil, the same colours as app/ui/theme.slint */
+  :root { color-scheme: light dark; --bg: #F4F6EE; --surface: #FFFFFF; --text: #20260F; --muted: #5A6244; --border: #D6DBC6; --accent: #4B5822; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #23290F; --surface: #303816; --text: #F2F4E4; --muted: #B9C09A; --border: #475222; --accent: #E6E48C; } }
+  @font-face { font-family: "Amiri Quran"; src: url("AmiriQuran-Regular.ttf"); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 "Segoe UI", sans-serif; }
+  main { box-sizing: border-box; width: min(720px, 100%); margin: 0 auto; padding: 56px 24px; }
+  header { text-align: center; }
+  svg { width: 72px; height: 72px; }
+  h1 { margin: 16px 0 0; font-size: 28px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  blockquote { margin: 40px 0 0; text-align: center; text-wrap: pretty; }
+  #ar { font: 32px/2.1 "Amiri Quran", serif; }
+  #ar:empty { display: none; }
+  #ref { margin-top: 8px; font-size: 15px; }
+  h2 { margin: 48px 0 4px; font-size: 18px; font-weight: 600; }
+  a { display: block; padding: 13px 12px; margin: 0 -12px; border-radius: 6px; color: var(--text); text-decoration: none; }
+  a + a { border-top: 1px solid var(--border); border-radius: 0; }
+  a strong { font-weight: 600; color: var(--accent); }
+  a span { display: block; font-size: 15px; color: var(--muted); }
+  a:hover { background: var(--surface); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x=".75" y=".75" width="46.5" height="46.5" rx="10" fill="#424D1E" stroke="#7C8A45" stroke-width="1.5"/><path d="M14.43 25.77L10.66 31.91M20.84 28.22L19.58 35.31M27.16 28.22L28.42 35.31M33.57 25.77L37.34 31.91" fill="none" stroke="#E6E48C" stroke-width="2.7" stroke-linecap="round"/><path d="M6 18C14.1 33.33 33.9 33.33 42 18C33.9 26.27 14.1 26.27 6 18Z" fill="#E6E48C" stroke="#E6E48C" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <h1>That page is blocked</h1>
+    <p class="muted">It isn’t good for you. Here is something better.</p>
+  </header>
+  <blockquote>
+    <p id="ar" dir="rtl" lang="ar"></p>
+    <p id="en"></p>
+    <p id="ref" class="muted"></p>
+  </blockquote>
+  <nav id="links" aria-label="Alternatives"></nav>
+</main>
+<script src="data.js"></script>
+<script>
+  if (typeof HAYA !== 'undefined') {
+    const q = HAYA.reminders[Math.floor(Math.random() * HAYA.reminders.length)];
+    ar.textContent = q.ar; en.textContent = q.en; ref.textContent = q.ref;
+    const wanted = new URLSearchParams(location.search).get('c');
+    const section = (title, links) => {
+      if (!links.length) return;
+      const h = document.createElement('h2');
+      h.textContent = title;
+      document.getElementById('links').append(h);
+      for (const [name, url, note] of links) {
+        if (!/^https?:\/\//.test(url)) continue;
+        const a = document.createElement('a'), b = document.createElement('strong'), s = document.createElement('span');
+        a.href = url; b.textContent = name; s.textContent = note;
+        a.append(b); if (note) a.append(s);
+        document.getElementById('links').append(a);
+      }
+    };
+    section('Your own suggestions', HAYA.own);
+    for (const c of HAYA.alternatives.filter(c => c.id === wanted || c.id === 'general')) section(c.title, c.links);
+  }
+</script>
+</body>
+</html>

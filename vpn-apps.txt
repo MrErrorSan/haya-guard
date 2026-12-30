@@ -1,0 +1,21 @@
+# Process names of VPN / bypass apps. Tailscale is deliberately absent.
+ProtonVPN*
+NordVPN*
+ExpressVPN*
+Surfshark*
+CyberGhost*
+Windscribe*
+Mullvad*
+TunnelBear*
+HotspotShield*
+hsscp
+openvpn*
+psiphon*
+tor
+lantern
+Cloudflare WARP
+warp-svc
+UrbanVPN*
+hide.me*
+PrivadoVPN*
+opera

@@ -1,0 +1,147 @@
+// Every sentence the app shows, in one place. Plain words only: nothing technical, no blocked names,
+// and nothing that explains how the protection could be avoided.
+
+export global Words {
+    out property <string> app-name: "Haya Guard";
+    out property <[string]> pages: ["Home", "Sites", "Reminders", "Alternatives", "Settings"];
+
+    // Home. In the order of `Guard` in engine/src/proto.rs
+    out property <[string]> check-names: ["Adult sites", "Browsers", "Bypass protection", "Page check", "Self-repair"];
+    out property <[string]> check-details: [
+        "Blocked in every app on this PC",
+        "Safe search is on",
+        "Apps have to use the filter",
+        "Looks at the page you open. Nothing is recorded",
+        "Puts everything back if something changes",
+    ];
+    out property <string> on: "On";
+    out property <string> needs-repair: "Needs repair";
+    out property <string> checking: "Checking protection…";
+    out property <string> checking-detail: "This takes a moment.";
+    out property <string> protected: "You’re protected";
+    out property <string> protected-detail: "Every check is on.";
+    out property <string> one-problem: "One check needs repair";
+    pure public function many-problems(n: int) -> string { n + " checks need repair" }
+    out property <string> problem-detail: "Haya Guard repairs itself within a few minutes.";
+    out property <string> repair: "Repair now";
+    out property <string> repairing: "Repairing…";
+    out property <string> today: "Today’s reminder";
+
+    // Sites
+    out property <string> sites: "Sites";
+    out property <string> sites-detail: "Adult sites are already blocked. You can block anything else you want to stay away from.";
+    out property <string> block-title: "Block something else";
+    out property <string> block-hint: "A site or a word, for example game.com";
+    out property <string> block: "Block";
+    out property <string> blocked: "Blocked. It can take a moment in pages that are already open.";
+    pure public function added(sites: int, words: int) -> string {
+        "You added " + sites + (sites == 1 ? " site and " : " sites and ") + words + (words == 1 ? " word." : " words.")
+    }
+    out property <string> open-title: "Blocked by mistake?";
+    out property <string> open-detail: "Enter the site or word. Haya Guard checks it first. Adult sites always stay blocked.";
+    out property <string> open-hint: "The site or word to open";
+    out property <string> open: "Check and open";
+    out property <string> open-busy: "Checking…";
+    out property <string> opened: "Opened. It can take a minute to work.";
+
+    // Reminders
+    out property <string> reminders: "Reminders";
+    out property <string> reminders-detail: "One of these is shown each time something is blocked.";
+    out property <string> show-reminder: "Show this reminder";
+    out property <string> add-reminder-title: "Add your own";
+    out property <string> reminder-hint: "The words that help you";
+    out property <string> source-hint: "Where they come from";
+    out property <string> add: "Add";
+    out property <string> added-note: "Added.";
+    out property <string> remove: "Remove";
+
+    // Alternatives
+    out property <string> alternatives: "Alternatives";
+    out property <string> alternatives-detail: "Suggested in place of a blocked page, matched to what you were looking for.";
+    out property <string> own-links: "Your own suggestions";
+    out property <string> own-links-detail: "These are always shown first.";
+    out property <string> link-name-hint: "Name, for example My library";
+    out property <string> link-url-hint: "Address, for example library.com";
+
+    // Settings
+    out property <string> settings: "Settings";
+    out property <string> settings-detail: "Turning protection on works at once. Turning it off asks you to think about it first.";
+    out property <[string]> toggle-names: ["Ask before a private window", "Close apps that hide browsing"];
+    out property <[string]> toggle-details: ["Asks about your intention first", "Keeps the filter working in every app"];
+    out property <string> updates-title: "Updates";
+    out property <string> auto-update: "Update automatically";
+    out property <string> auto-update-detail: "Looks for a new version once a week and installs it when this PC restarts";
+    out property <string> check-now: "Check now";
+    out property <string> update-now: "Update now";
+    out property <string> update-started: "Updating. This window closes by itself. You can open it again in a minute.";
+    // The names come from `UpdateState` in engine/src/proto.rs
+    pure public function update-detail(state: string, other: string) -> string {
+        state == "Checking" ? "Looking for a new version…"
+        : state == "Latest" ? "You have the latest version."
+        : state == "Ready" ? "Version " + other + " is ready. It is installed the next time this PC restarts."
+        : state == "Updated" ? "It was updated just now."
+        : state == "Failed" ? "Version " + other + " didn’t work on this PC, so you kept this one. A newer version can still be installed."
+        : state == "NoAnswer" ? "Couldn’t look for a new version. Try again when you’re online."
+        : ""
+    }
+    out property <string> code-title: "Guardian code";
+    out property <string> code-detail: "For parents, or a friend you trust. Without the code, nobody can turn protection off or remove Haya Guard.";
+    out property <string> code-warning: "Write the code down somewhere safe. It can’t be shown again.";
+    out property <string> code-hint: "Choose a code, at least 4 characters";
+    out property <string> code-set: "Set code";
+    out property <string> code-start: "Set up a code";
+    out property <string> code-start-detail: "Windows asks for the administrator first";
+    out property <string> code-is-set: "A code is set";
+    out property <string> code-remove: "Remove code";
+    out property <string> code-saved: "The code is set.";
+    out property <string> uninstall-title: "Remove Haya Guard";
+    out property <string> uninstall-detail: "Puts this PC back as it was before";
+    out property <string> uninstall: "Uninstall";
+
+    // Asking first
+    out property <[string]> ask-titles: ["Do you want to open this?", "Turn off this protection?", "Remove the guardian code?", "Turn off automatic updates?"];
+    out property <string> ask-detail: "What is your intention? Take a moment before you decide.";
+    out property <string> ask-code: "Enter the guardian code";
+    out property <string> keep: "Keep it as it is";
+    out property <string> next: "Continue";
+    pure public function next-in(n: int) -> string { n > 0 ? "Continue (" + n + ")" : "Continue" }
+    out property <string> turned-off: "It’s off. You can turn it back on at any time.";
+    out property <string> code-removed: "The code is removed.";
+
+    // Uninstalling
+    out property <string> leave-title: "Are you doing this with a good intention?";
+    out property <string> leave-detail: "Removing Haya Guard ends all protection and puts this PC back as it was before.";
+    out property <string> leave-no: "No, keep Haya Guard";
+    out property <string> leave-yes: "Yes, I have a good intention";
+    out property <string> wait-title: "Take five minutes";
+    out property <string> wait-detail: "Step away for a moment. You stay protected until you confirm. Closing this window cancels.";
+    out property <string> ready-title: "The wait is over";
+    out property <string> ready-detail: "Do you still want to remove it?";
+    out property <string> stay: "Keep Haya Guard";
+    out property <string> leave-now: "Remove now";
+
+    // Over the browser
+    out property <string> private-title: "What is your intention for this private window?";
+    out property <string> private-detail: "Take a moment before you go on. Your answer stays with you.";
+    out property <string> private-close: "Close the window";
+    out property <string> blocked-title: "That page was closed";
+    out property <string> blocked-detail: "It isn’t good for you. Take a short break and come back to something better.";
+    out property <string> app-closed-title: "An app was closed";
+    out property <string> app-closed-detail: "It doesn’t work together with your protection.";
+    pure public function close-in(n: int) -> string { n > 0 ? "Close (" + n + ")" : "Close" }
+
+    // Why something wasn’t done. The names come from `Refusal` in engine/src/proto.rs
+    pure public function refusal(why: string) -> string {
+        why == "NotValid" ? "That doesn’t look right. Check the spelling and try again."
+        : why == "Adult" ? "This stays blocked, because it has adult content."
+        : why == "NoChange" ? "Nothing to change. It is already that way."
+        : why == "CannotCheck" ? "It couldn’t be checked right now. Try again when you’re online."
+        : why == "Expired" ? "Too much time has passed. Please start again."
+        : why == "WrongCode" ? "That code isn’t right."
+        : why == "TryLater" ? "Too many tries. Wait 15 minutes and try again."
+        : why == "NotAllowed" ? "This can’t be changed."
+        : why == "Updating" ? "Haya Guard is being updated. Try again in 10 minutes."
+        : why == "LastReminder" ? "Keep at least one reminder on."
+        : "That didn’t work. Try again in a moment."
+    }
+}

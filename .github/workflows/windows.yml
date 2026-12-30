@@ -1,0 +1,99 @@
+# Builds the setup and tries it, and real updates with it, on a Windows PC that is thrown away afterwards.
+# - By hand: keeps the setup as an artifact.
+# - Push a tag vX.Y.Z that matches app/Cargo.toml: when everything passed, also makes a draft release with the setup.
+#   After the owner's approval it signs the setup and publishes.
+name: Windows
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --lib
+        working-directory: engine
+      # The crate comes without a lock file, because it knows nothing about this repository
+      - run: cargo test
+        working-directory: updater
+      - run: cargo install cargo-about --locked --features cli
+      - run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - run: powershell -ExecutionPolicy Bypass -File scripts\make-windows-setup.ps1
+      - run: powershell -ExecutionPolicy Bypass -File tests\setup-rehearsal.ps1
+      - run: powershell -ExecutionPolicy Bypass -File tests\restore-test.ps1 -Setup (Get-Item build\Haya-Guard-Setup-*.exe).FullName -ThrowawayPC
+      - run: choco install minisign -y --no-progress
+      - run: powershell -ExecutionPolicy Bypass -File tests\make-test-updates.ps1
+      - run: powershell -ExecutionPolicy Bypass -File tests\restore-test.ps1 -Setup build\test-updates\first.exe -Updates build\test-updates -ThrowawayPC
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: build/Haya-Guard-Setup-*.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: setup
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: setup
+          path: dist
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' app/Cargo.toml | head -1)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::Tag $GITHUB_REF_NAME doesn't match app/Cargo.toml version $version"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" "dist/Haya-Guard-Setup-$version.exe" --draft --verify-tag --title "Haya Guard $version" --notes ""
+
+  # Waits for the owner's approval (the environment "release"), so the draft can be tried first. Only this job can read the key.
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: setup
+          path: dist
+      - name: Install minisign
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/minisign.tar.gz" https://github.com/jedisct1/minisign/releases/download/2.0.1/minisign-2.0.1-linux.tar.gz
+          echo "a6e6f0eb5affcd13b730fcd04acc0537c9260ef03eee0b510af2c35255c4273d  $RUNNER_TEMP/minisign.tar.gz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/minisign.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/minisign-linux/x86_64" >> "$GITHUB_PATH"
+      - name: Check the draft still has the setup built here
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          gh release download "$GITHUB_REF_NAME" --pattern "Haya-Guard-Setup-$VERSION.exe" --dir draft
+          cmp "draft/Haya-Guard-Setup-$VERSION.exe" "dist/Haya-Guard-Setup-$VERSION.exe"
+      - name: Sign
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
+          UPDATE_KEY_PASSWORD: ${{ secrets.UPDATE_KEY_PASSWORD }}
+        # 19041: the oldest Windows build the setup accepts, MinVersion in its .iss.
+        run: bash scripts/sign-update.sh HayaGuard "$VERSION" 19041 "dist/Haya-Guard-Setup-$VERSION.exe" engine/update-keys.txt update.json
+      - name: Publish
+        run: |
+          gh release upload "$GITHUB_REF_NAME" update.json --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --latest
+      - name: Check that apps can read it
+        run: |
+          for try in $(seq 24); do
+            curl -sfL -o live.json "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/update.json" && cmp -s live.json update.json && exit 0
+            sleep 5
+          done
+          echo "::error::Haya Guard is published, but apps don't get the new update.json yet"; exit 1

@@ -1,0 +1,41 @@
+THIRD-PARTY NOTICES FOR HAYA GUARD
+
+Haya Guard is built with Slint under the GNU GPL version 3, and contains the Rust crates below, each under the licence
+shown. It also contains:
+
+  Amiri Quran, copyright 2010-2022 The Amiri Project Authors, under the SIL Open Font License (AmiriQuran-OFL.txt)
+  Site fingerprints made from Steven Black's hosts lists (https://github.com/StevenBlack/hosts), under the MIT licence:
+
+The MIT License (MIT)
+
+Copyright © 2026 Steven Black
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Licences used by the crates:
+{{#each overview}}
+  {{name}} ({{id}}): {{count}} crates
+{{/each}}
+{{#each licenses}}
+
+================================================================================
+{{name}} ({{id}})
+
+Used by:
+{{#each used_by}}
+  {{crate.name}} {{crate.version}}{{#if crate.repository}} ({{crate.repository}}){{/if}}
+{{/each}}
+
+{{{text}}}
+{{/each}}

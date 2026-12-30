@@ -1,0 +1,268 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Words } from "text.slint";
+
+export struct Quote { arabic: string, english: string, source: string }
+
+export component Line inherits Text {
+    color: Theme.text;
+    font-size: 15px;
+    wrap: word-wrap;
+}
+
+export component Muted inherits Line { color: Theme.muted; }
+
+export component Heading inherits Line {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+export component Section inherits VerticalLayout {
+    in property <string> text;
+    padding-top: 28px;
+    padding-bottom: 4px;
+    Line { text: root.text; font-size: 16px; font-weight: 600; }
+}
+
+// Where the keyboard focus is, so that the page can scroll to it.
+global Focus {
+    in-out property <length> y;
+    in-out property <int> moves;
+    public function at(y: length) { self.y = y; self.moves += 1; }
+}
+
+component Ring inherits Rectangle {
+    init => { Focus.at(self.absolute-position.y); }
+    border-width: 2px;
+    border-color: Theme.accent;
+}
+
+export component Btn inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    in property <bool> danger;
+    in property <bool> enabled: true;
+    callback clicked;
+    forward-focus: fs;
+    height: 36px;
+    min-width: label.preferred-width + 32px;
+    preferred-width: self.min-width;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: 6px;
+    border-width: root.primary ? 0px : 1px;
+    border-color: Theme.border;
+    background: root.primary ? Theme.accent : Theme.surface;
+    opacity: root.enabled ? (ta.pressed ? 0.8 : ta.has-hover ? 0.92 : 1) : 0.55;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    label := Text {
+        width: parent.width;
+        height: parent.height;
+        text: root.text;
+        font-size: 15px;
+        font-weight: root.primary ? 600 : 400;
+        color: root.primary ? Theme.on-accent : root.danger ? Theme.danger : Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    ta := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+    fs := FocusScope {
+        x: 0;
+        width: 0;
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == Key.Space || e.text == Key.Return) { root.clicked(); return accept; }
+            reject
+        }
+    }
+    if fs.has-focus: Ring { x: -3px; y: -3px; width: root.width + 6px; height: root.height + 6px; border-radius: root.border-radius + 3px; }
+}
+
+export component Switch inherits Rectangle {
+    in property <bool> checked;
+    in property <string> label;
+    // The owner decides whether `checked` really changes
+    callback clicked;
+    forward-focus: fs;
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: root.checked ? Theme.accent : Theme.muted;
+    background: root.checked ? Theme.accent : Theme.surface;
+    accessible-role: switch;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => { root.clicked(); }
+    Rectangle {
+        x: root.checked ? 23px : 4px;
+        y: 4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        background: root.checked ? Theme.on-accent : Theme.muted;
+        animate x { duration: Theme.animate ? 120ms : 0ms; easing: ease-out; }
+    }
+    TouchArea { clicked => { root.clicked(); } }
+    fs := FocusScope {
+        x: 0;
+        width: 0;
+        key-pressed(e) => {
+            if (e.text == Key.Space || e.text == Key.Return) { root.clicked(); return accept; }
+            reject
+        }
+    }
+    if fs.has-focus: Ring { x: -3px; y: -3px; width: root.width + 6px; height: root.height + 6px; border-radius: root.border-radius + 3px; }
+}
+
+export component Field inherits Rectangle {
+    in property <string> placeholder;
+    in property <bool> secret;
+    in-out property <string> text <=> ti.text;
+    callback accepted;
+    forward-focus: ti;
+    height: 36px;
+    min-width: 120px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    border-radius: 6px;
+    border-width: ti.has-focus ? 2px : 1px;
+    border-color: ti.has-focus ? Theme.accent : Theme.border;
+    background: Theme.surface;
+    clip: true;
+    TouchArea { mouse-cursor: MouseCursor.text; clicked => { ti.focus(); } }
+    ti := TextInput {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        font-size: 15px;
+        color: Theme.text;
+        vertical-alignment: center;
+        single-line: true;
+        input-type: root.secret ? InputType.password : InputType.text;
+        selection-background-color: Theme.accent;
+        selection-foreground-color: Theme.on-accent;
+        accessible-role: text-input;
+        accessible-label: root.placeholder;
+        accessible-value: root.secret ? "" : self.text;
+        accessible-action-set-value(v) => { self.text = v; }
+        accepted => { root.accepted(); }
+        changed has-focus => { if self.has-focus { Focus.at(root.absolute-position.y); } }
+    }
+    if ti.text == "": Text {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        text: root.placeholder;
+        font-size: 15px;
+        color: Theme.muted;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+}
+
+// A row with a title, a detail line and something at the end.
+export component Item inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+    HorizontalLayout {
+        padding-top: 11px;
+        padding-bottom: 11px;
+        spacing: 16px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            Line { text: root.title; }
+            if root.detail != "": Muted { text: root.detail; font-size: 13px; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 0;
+            alignment: center;
+            @children
+        }
+    }
+    Rectangle { height: 1px; background: Theme.border; }
+}
+
+export component Label inherits Text {
+    color: Theme.ok;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+// Arabic always uses the bundled font: with one that lacks Arabic, the first letters are cut off.
+export component QuoteText inherits VerticalLayout {
+    in property <Quote> quote;
+    in property <bool> centered;
+    spacing: 6px;
+    if root.quote.arabic != "": Text {
+        // The renderer cuts letters at the edge of a text's box, and Quran marks reach past the line height.
+        // This unseen copy sets the size; the visible one gets a taller box. It must be a text directly in the layout:
+        // inside a Rectangle only its first line counts, and what follows is drawn over it.
+        text: root.quote.arabic;
+        font-family: "Amiri Quran";
+        font-size: root.quote.arabic.character-count > 260 ? 21px : 27px;
+        color: transparent;
+        wrap: word-wrap;
+        accessible-role: none;
+        Text {
+            x: 0;
+            y: -10px;
+            width: parent.width;
+            height: parent.height + 20px;
+            text: root.quote.arabic;
+            font-family: "Amiri Quran";
+            font-size: parent.font-size;
+            color: Theme.text;
+            wrap: word-wrap;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    Line { text: root.quote.english; horizontal-alignment: root.centered ? center : left; }
+    Muted { text: root.quote.source; font-size: 13px; horizontal-alignment: root.centered ? center : left; }
+}
+
+export component Page inherits ScrollView {
+    in property <length> pad: 28px;
+    in property <bool> centered;
+    // Where the content really ends. A layout's own preferred height doesn't count wrapped lines.
+    property <length> used: end.y + root.pad;
+    content-width: self.visible-width;
+    content-height: max(self.visible-height, root.used);
+    property <int> focus-moves: Focus.moves;
+    changed focus-moves => {
+        if Focus.y < root.absolute-position.y + 8px || Focus.y > root.absolute-position.y + root.visible-height - 60px {
+            root.content-y = clamp(root.content-y - (Focus.y - root.absolute-position.y - root.visible-height / 2), root.visible-height - root.content-height, 0px);
+        }
+    }
+    Rectangle {
+        y: root.centered ? max(0px, (root.visible-height - root.used) / 2) : 0px;
+        width: root.visible-width;
+        height: root.used;
+        VerticalLayout {
+            y: 0;
+            // More than any page needs, so that nothing is squeezed and `end` is where the content stops
+            height: 20000px;
+            alignment: start;
+            padding: root.pad;
+            @children
+            end := Rectangle { height: 0px; }
+        }
+    }
+}
+
+// A result under a form: what happened, in one sentence.
+export component Note inherits Line {
+    in property <bool> bad;
+    color: root.bad ? Theme.danger : Theme.ok;
+    font-size: 14px;
+    accessible-role: text;
+    accessible-label: self.text;
+}

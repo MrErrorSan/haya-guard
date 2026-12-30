@@ -1,0 +1,21 @@
+# cargo-about: makes the list of licences that setup installs (build\NOTICES.txt), see scripts\make-windows-setup.ps1.
+# For a crate under a choice of licences, the first one here that it offers is used. As in Raasta, Slint is used under
+# GPL-3.0-only, so this repository needs a licence that fits it before anything is published.
+accepted = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "0BSD",
+    "CC0-1.0",
+    "Unlicense",
+    "GPL-3.0-only",
+]
+targets = ["x86_64-pc-windows-gnu"]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+private = { ignore = true }

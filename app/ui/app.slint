@@ -1,0 +1,352 @@
+import { Palette } from "std-widgets.slint";
+import { Eye } from "eye.slint";
+import { Words } from "text.slint";
+import { Theme } from "theme.slint";
+import { Quote, Line, Muted, Heading, Section, Btn, Switch, Field, Item, Label, QuoteText, Page, Note } from "controls.slint";
+import { Prompt, PromptKind } from "prompt.slint";
+export { Prompt, PromptKind, Theme, Words }
+
+export struct Row { title: string, detail: string }
+export struct Reminder { quote: Quote, on: bool, own: bool }
+export enum View { main, ask, leave, wait, ready }
+
+component NavButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> current;
+    callback clicked;
+    height: 38px;
+    border-radius: 6px;
+    background: current ? Theme.surface : touch.has-hover ? Theme.surface.with-alpha(50%) : transparent;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: Theme.accent;
+    accessible-role: tab;
+    accessible-label: text;
+    accessible-item-selected: current;
+    accessible-action-default => { root.clicked(); }
+    focus := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Return || e.text == Key.Space) { root.clicked(); return accept; }
+            reject
+        }
+    }
+    touch := TouchArea { clicked => { root.clicked(); } }
+    Text {
+        x: 12px;
+        width: parent.width - 24px;
+        text: root.text;
+        color: root.current ? Theme.text : Theme.muted;
+        font-size: 15px;
+        font-weight: root.current ? 600 : 400;
+        vertical-alignment: center;
+    }
+}
+
+export component App inherits Window {
+    title: Words.app-name;
+    icon: @image-url("../assets/haya-guard.svg");
+    background: Theme.bg;
+    default-font-family: "Segoe UI";
+    preferred-width: 920px;
+    preferred-height: 680px;
+    min-width: 640px;
+    min-height: 480px;
+
+    in-out property <View> view;
+    in-out property <int> page;
+
+    // One entry per guard, in the order of Words.check-names
+    in property <[bool]> checks;
+    in property <int> problems;
+    in property <bool> ready;
+    in-out property <bool> repairing;
+    in property <int> sites-added;
+    in property <int> words-added;
+    in property <[Row]> alternatives;
+    in property <[Row]> links;
+    in property <[Reminder]> reminders;
+    in property <Quote> today;
+    in property <[bool]> toggles;
+    in property <bool> has-code;
+    // Empty until the service has answered
+    in property <string> version;
+    in property <bool> can-update;
+    in property <bool> auto-update;
+    in property <string> update-state;
+    in property <string> update-other;
+    // Only an administrator can set the first code
+    in property <bool> is-admin;
+
+    // The result of the last action on the current page: which form it belongs to, and what to say
+    in-out property <string> note-for;
+    in-out property <string> note;
+    in-out property <bool> note-bad;
+    in-out property <bool> busy;
+
+    // Asking first
+    in property <int> ask-kind;
+    in property <bool> need-code;
+    in property <int> left;
+
+    callback repair();
+    callback block(string);
+    callback open-site(string);
+    callback toggle(int);
+    callback toggle-updates();
+    callback check-now();
+    callback update-now();
+    callback set-reminder(string, bool);
+    callback add-reminder(string, string);
+    callback remove-reminder(string);
+    callback add-link(string, string);
+    callback remove-link(string);
+    callback set-code(string);
+    callback start-code();
+    callback remove-code();
+    callback give-code(string);
+    callback confirm();
+    callback keep();
+    callback uninstall();
+    callback leave(string);
+    callback clear-field();
+
+    property <bool> protected: ready && problems == 0;
+
+    public function force-theme(dark: bool) {
+        Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light;
+    }
+
+    function say(place: string) -> bool { return root.note-for == place && root.note != ""; }
+
+    if root.view == View.main: HorizontalLayout {
+        Rectangle {
+            width: 200px;
+            VerticalLayout {
+                alignment: start;
+                padding: 12px;
+                padding-top: 16px;
+                spacing: 4px;
+                for name[i] in Words.pages: NavButton {
+                    text: name;
+                    current: root.page == i;
+                    clicked => { root.page = i; root.note = ""; }
+                }
+            }
+            Rectangle { x: parent.width - 1px; width: 1px; background: Theme.border; }
+        }
+
+        if root.page == 0: Page {
+            HorizontalLayout {
+                spacing: 20px;
+                padding-bottom: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    Eye { closed: root.protected; blinking: root.ready && !root.protected; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Heading {
+                        text: !root.ready ? Words.checking : root.protected ? Words.protected : root.problems == 1 ? Words.one-problem : Words.many-problems(root.problems);
+                    }
+                    Muted {
+                        text: !root.ready ? Words.checking-detail : root.protected ? Words.protected-detail : Words.problem-detail;
+                    }
+                }
+                if root.ready && !root.protected: VerticalLayout {
+                    alignment: center;
+                    Btn {
+                        primary: true;
+                        text: root.repairing ? Words.repairing : Words.repair;
+                        enabled: !root.repairing;
+                        clicked => { root.repairing = true; root.repair(); }
+                    }
+                }
+            }
+            for on[i] in root.checks: Item {
+                title: Words.check-names[i];
+                detail: Words.check-details[i];
+                Label { text: on ? Words.on : Words.needs-repair; color: on ? Theme.ok : Theme.warn; }
+            }
+            if root.today.english != "": Section { text: Words.today; }
+            if root.today.english != "": QuoteText { quote: root.today; }
+        }
+
+        if root.page == 1: Page {
+            Heading { text: Words.sites; }
+            Muted { text: Words.sites-detail; }
+            Section { text: Words.block-title; }
+            HorizontalLayout {
+                spacing: 8px;
+                padding-top: 6px;
+                padding-bottom: 8px;
+                block-field := Field { placeholder: Words.block-hint; accepted => { root.block(self.text); self.text = ""; } }
+                Btn { primary: true; text: Words.block; enabled: block-field.text != ""; clicked => { root.block(block-field.text); block-field.text = ""; } }
+            }
+            if root.say("block"): Note { text: root.note; bad: root.note-bad; }
+            if root.sites-added + root.words-added > 0: Muted { text: Words.added(root.sites-added, root.words-added); font-size: 13px; }
+            Section { text: Words.open-title; }
+            Muted { text: Words.open-detail; font-size: 14px; }
+            HorizontalLayout {
+                spacing: 8px;
+                padding-top: 10px;
+                padding-bottom: 8px;
+                open-field := Field { placeholder: Words.open-hint; accepted => { if !root.busy { root.open-site(self.text); } } }
+                Btn { text: root.busy ? Words.open-busy : Words.open; enabled: open-field.text != "" && !root.busy; clicked => { root.open-site(open-field.text); } }
+            }
+            if root.say("open"): Note { text: root.note; bad: root.note-bad; }
+        }
+
+        if root.page == 2: Page {
+            Heading { text: Words.reminders; }
+            Muted { text: Words.reminders-detail; }
+            if root.say("reminders"): Note { text: root.note; bad: root.note-bad; }
+            for r in root.reminders: VerticalLayout {
+                padding-top: 16px;
+                spacing: 16px;
+                HorizontalLayout {
+                    spacing: 20px;
+                    QuoteText { quote: r.quote; horizontal-stretch: 1; }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 0;
+                        if !r.own: Switch { label: Words.show-reminder + ": " + r.quote.source; checked: r.on; clicked => { root.set-reminder(r.quote.source, !r.on); } }
+                        if r.own: Btn { text: Words.remove; clicked => { root.remove-reminder(r.quote.source); } }
+                    }
+                }
+                Rectangle { height: 1px; background: Theme.border; }
+            }
+            Section { text: Words.add-reminder-title; }
+            VerticalLayout {
+                spacing: 8px;
+                padding-top: 6px;
+                own-text := Field { placeholder: Words.reminder-hint; }
+                own-source := Field { placeholder: Words.source-hint; }
+                HorizontalLayout {
+                    alignment: start;
+                    Btn { primary: true; text: Words.add; enabled: own-text.text != "" && own-source.text != ""; clicked => { root.add-reminder(own-text.text, own-source.text); own-text.text = ""; own-source.text = ""; } }
+                }
+            }
+            if root.say("add-reminder"): Note { text: root.note; bad: root.note-bad; }
+        }
+
+        if root.page == 3: Page {
+            Heading { text: Words.alternatives; }
+            Muted { text: Words.alternatives-detail; }
+            for r in root.alternatives: Item { title: r.title; detail: r.detail; }
+            Section { text: Words.own-links; }
+            Muted { text: Words.own-links-detail; font-size: 14px; }
+            for r in root.links: Item {
+                title: r.title;
+                detail: r.detail;
+                Btn { text: Words.remove; clicked => { root.remove-link(r.detail); } }
+            }
+            VerticalLayout {
+                spacing: 8px;
+                padding-top: 10px;
+                link-name := Field { placeholder: Words.link-name-hint; }
+                link-url := Field { placeholder: Words.link-url-hint; }
+                HorizontalLayout {
+                    alignment: start;
+                    Btn { primary: true; text: Words.add; enabled: link-name.text != "" && link-url.text != ""; clicked => { root.add-link(link-name.text, link-url.text); link-name.text = ""; link-url.text = ""; } }
+                }
+            }
+            if root.say("links"): Note { text: root.note; bad: root.note-bad; }
+        }
+
+        if root.page == 4: Page {
+            Heading { text: Words.settings; }
+            Muted { text: Words.settings-detail; }
+            for on[i] in root.toggles: Item {
+                title: Words.toggle-names[i];
+                detail: Words.toggle-details[i];
+                Switch { label: Words.toggle-names[i]; checked: on; clicked => { root.toggle(i); } }
+            }
+            if root.say("toggles"): Note { text: root.note; bad: root.note-bad; }
+            if root.version != "": Section { text: Words.updates-title; }
+            if root.version != "": Item {
+                title: Words.app-name + " " + root.version;
+                detail: Words.update-detail(root.update-state, root.update-other);
+                if root.can-update && root.update-state == "Ready": Btn { primary: true; text: Words.update-now; clicked => { root.update-now(); } }
+                if root.can-update && root.update-state != "Ready": Btn { text: Words.check-now; enabled: root.update-state != "Checking"; clicked => { root.check-now(); } }
+            }
+            if root.can-update: Item {
+                title: Words.auto-update;
+                detail: Words.auto-update-detail;
+                Switch { label: Words.auto-update; checked: root.auto-update; clicked => { root.toggle-updates(); } }
+            }
+            if root.say("updates"): Note { text: root.note; bad: root.note-bad; }
+            Section { text: Words.code-title; }
+            Muted { text: Words.code-detail; font-size: 14px; }
+            if root.has-code: Item { title: Words.code-is-set; Btn { text: Words.code-remove; clicked => { root.remove-code(); } } }
+            if !root.has-code && !root.is-admin: Item { title: Words.code-start; detail: Words.code-start-detail; Btn { text: Words.next; clicked => { root.start-code(); } } }
+            if !root.has-code && root.is-admin: VerticalLayout {
+                padding-top: 10px;
+                spacing: 6px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    code-field := Field { placeholder: Words.code-hint; }
+                    Btn { text: Words.code-set; enabled: code-field.text != ""; clicked => { root.set-code(code-field.text); code-field.text = ""; } }
+                }
+                Muted { text: Words.code-warning; font-size: 13px; }
+            }
+            if root.say("code"): Note { text: root.note; bad: root.note-bad; }
+            Rectangle { height: 28px; }
+            Item { title: Words.uninstall-title; detail: Words.uninstall-detail; Btn { danger: true; text: Words.uninstall; clicked => { root.uninstall(); } } }
+        }
+    }
+
+    if root.view != View.main: Page {
+        pad: 40px;
+        centered: true;
+        HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                width: min(620px, root.width - 80px);
+                spacing: 18px;
+                HorizontalLayout { alignment: center; Eye { closed: true; } }
+                if root.view != View.wait: QuoteText { quote: root.today; centered: true; }
+                VerticalLayout {
+                    spacing: 6px;
+                    padding-top: 8px;
+                    Heading {
+                        horizontal-alignment: center;
+                        text: root.view == View.ask ? Words.ask-titles[root.ask-kind] : root.view == View.leave ? Words.leave-title : root.view == View.wait ? Words.wait-title : Words.ready-title;
+                    }
+                    Muted {
+                        horizontal-alignment: center;
+                        text: root.view == View.ask ? Words.ask-detail : root.view == View.leave ? Words.leave-detail : root.view == View.wait ? Words.wait-detail : Words.ready-detail;
+                    }
+                }
+                if root.view == View.wait: Text {
+                    text: Math.floor(root.left / 60) + ":" + (Math.mod(root.left, 60) < 10 ? "0" : "") + Math.mod(root.left, 60);
+                    font-size: 56px;
+                    font-weight: 600;
+                    color: Theme.text;
+                    horizontal-alignment: center;
+                }
+                code := Field { visible: root.need-code; height: root.need-code ? 36px : 0px; secret: true; placeholder: Words.ask-code; }
+                if root.say("ask"): Note { text: root.note; bad: true; horizontal-alignment: center; }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 12px;
+                    Btn {
+                        primary: true;
+                        text: root.view == View.ask ? Words.keep : root.view == View.leave ? Words.leave-no : Words.stay;
+                        clicked => { root.keep(); }
+                    }
+                    if root.view == View.ask: Btn {
+                        text: root.need-code ? Words.next : Words.next-in(root.left);
+                        enabled: root.need-code ? code.text != "" : root.left <= 0;
+                        clicked => { if root.need-code { root.give-code(code.text); code.text = ""; } else { root.confirm(); } }
+                    }
+                    if root.view == View.leave: Btn {
+                        text: Words.leave-yes;
+                        enabled: !root.need-code || code.text != "";
+                        clicked => { root.leave(code.text); code.text = ""; }
+                    }
+                    if root.view == View.ready: Btn { danger: true; text: Words.leave-now; clicked => { root.confirm(); } }
+                }
+            }
+        }
+    }
+}
