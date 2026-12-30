@@ -6,65 +6,80 @@
 <!-- The watcher knows its own page by this title (PAGE_TITLE in engine/src/win/watcher.rs) -->
 <title>Haya Guard</title>
 <style>
-  /* Olive and oil, the same colours as app/ui/theme.slint */
-  :root { color-scheme: light dark; --bg: #F4F6EE; --surface: #FFFFFF; --text: #20260F; --muted: #5A6244; --border: #D6DBC6; --accent: #4B5822; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #23290F; --surface: #303816; --text: #F2F4E4; --muted: #B9C09A; --border: #475222; --accent: #E6E48C; } }
+  /* The app's lowered lid: the reminder on it, the light under it. Olive and oil, as in the app. */
+  :root { color-scheme: light dark; --lid: #424D1E; --onlid: #FDFDFA; --ayah: #E6E48C; --quiet: #D3D8B4; --rim: #23290F; --under: #E6E48C; --text: #23290F; --muted: #4A5226; --focus: #23290F; }
+  @media (prefers-color-scheme: dark) { :root { --rim: #E6E48C; --under: #2C3316; --text: #F2F4E4; --muted: #C3CAA3; --focus: #E6E48C; } }
   @font-face { font-family: "Amiri Quran"; src: url("AmiriQuran-Regular.ttf"); }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 "Segoe UI", sans-serif; }
-  main { box-sizing: border-box; width: min(720px, 100%); margin: 0 auto; padding: 56px 24px; }
-  header { text-align: center; }
-  svg { width: 72px; height: 72px; }
-  h1 { margin: 16px 0 0; font-size: 28px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
-  p { margin: 0; }
-  .muted { color: var(--muted); }
-  blockquote { margin: 40px 0 0; text-align: center; text-wrap: pretty; }
-  #ar { font: 32px/2.1 "Amiri Quran", serif; }
+  * { box-sizing: border-box; }
+  html { background: var(--under); }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--text); font: 17px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif; text-align: center; }
+  h1, h2, p { margin: 0; }
+  /* The lid takes all the height the links leave, so they are in view with every reminder but the longest */
+  .lid { flex: 1; display: flex; flex-direction: column; align-items: center; background: var(--lid); color: var(--onlid); padding: clamp(20px, 4.5vh, 44px) 24px 0; }
+  .lid img, .lid svg { display: block; width: clamp(40px, 7vh, 60px); height: auto; }
+  h1 { margin-top: 10px; font: 600 24px/1.35 "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  .quiet { color: var(--quiet); }
+  blockquote { margin: auto; padding: clamp(12px, 3vh, 32px) 0 4px; max-width: 860px; text-wrap: balance; }
+  #ar { font: clamp(34px, min(6vw, 8vh), 64px)/2.1 "Amiri Quran", serif; padding-bottom: .3em; color: var(--ayah); }
   #ar:empty { display: none; }
-  #ref { margin-top: 8px; font-size: 15px; }
-  h2 { margin: 48px 0 4px; font-size: 18px; font-weight: 600; }
-  a { display: block; padding: 13px 12px; margin: 0 -12px; border-radius: 6px; color: var(--text); text-decoration: none; }
-  a + a { border-top: 1px solid var(--border); border-radius: 0; }
-  a strong { font-weight: 600; color: var(--accent); }
+  #en { font-size: clamp(18px, 2.6vh, 22px); line-height: 1.45; }
+  #ref { margin-top: 6px; font-size: 15px; }
+  .long { max-width: 1040px; }
+  .long #ar { font-size: clamp(24px, min(3.4vw, 4.4vh), 40px); }
+  .long #en { font-size: 17px; max-width: 860px; margin: auto; }
+  .edge { display: block; flex: none; width: 100%; height: clamp(36px, min(11vh, 10vw), 104px); margin-top: -1px; }
+  .edge .skin { fill: var(--lid); }
+  .edge .rim { fill: var(--rim); }
+  /* Groups stand side by side while there is room */
+  nav { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 56px; padding: clamp(12px, 3vh, 28px) 24px clamp(18px, 4vh, 40px); }
+  h2 { font-size: 17px; font-weight: 600; }
+  ul { list-style: none; margin: 4px auto 0; padding: 0; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  a { display: block; padding: 8px 14px; border-radius: 4px; color: var(--text); text-decoration: none; }
+  a strong { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  a:hover strong { text-decoration-thickness: 2px; }
   a span { display: block; font-size: 15px; color: var(--muted); }
-  a:hover { background: var(--surface); }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x=".75" y=".75" width="46.5" height="46.5" rx="10" fill="#424D1E" stroke="#7C8A45" stroke-width="1.5"/><path d="M14.43 25.77L10.66 31.91M20.84 28.22L19.58 35.31M27.16 28.22L28.42 35.31M33.57 25.77L37.34 31.91" fill="none" stroke="#E6E48C" stroke-width="2.7" stroke-linecap="round"/><path d="M6 18C14.1 33.33 33.9 33.33 42 18C33.9 26.27 14.1 26.27 6 18Z" fill="#E6E48C" stroke="#E6E48C" stroke-width="1.8" stroke-linejoin="round"/></svg>
-    <h1>That page is blocked</h1>
-    <p class="muted">It isn’t good for you. Here is something better.</p>
-  </header>
-  <blockquote>
+<main class="lid">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#A3B05A" d="M9.2 5L13.6 2.6C14.4 5.6 15.9 7.4 17.2 9.6C18.3 11.5 18.9 13.5 19.2 18H16C15.7 14.5 14.9 12.7 13.5 10.9C11.9 8.84 10 7.5 9.2 5Z"/><path fill="#A3B05A" d="M15.77 7.88C31.35 0.65 47.66 10.16 47.1 28.53C46.99 29.08 46.09 29.23 45.82 28.75C41.37 19.72 25.62 9.37 15.23 8.72Z"/><path fill="#E6E48C" d="M17 15.2C23.54 14.16 29.97 20.4 31.35 29.12C32.73 37.85 28.55 45.77 22 46.8C15.46 47.84 9.03 41.6 7.65 32.88C6.27 24.15 10.45 16.23 17 15.2Z"/></svg>
+  <h1>That page is blocked</h1>
+  <p class="quiet">Here is something better.</p>
+  <blockquote id="quote">
     <p id="ar" dir="rtl" lang="ar"></p>
     <p id="en"></p>
-    <p id="ref" class="muted"></p>
+    <p id="ref" class="quiet"></p>
   </blockquote>
-  <nav id="links" aria-label="Alternatives"></nav>
 </main>
+<svg class="edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="rim" d="M0 0Q50 196 100 0Z"/><path class="skin" d="M0 0Q50 170 100 0Z"/></svg>
+<nav id="links" aria-label="Alternatives"></nav>
 <script src="data.js"></script>
 <script>
   if (typeof HAYA !== 'undefined') {
     const q = HAYA.reminders[Math.floor(Math.random() * HAYA.reminders.length)];
     ar.textContent = q.ar; en.textContent = q.en; ref.textContent = q.ref;
+    quote.classList.toggle('long', (q.ar || '').length > 120 || q.en.length > 220);
     const wanted = new URLSearchParams(location.search).get('c');
     const section = (title, links) => {
       if (!links.length) return;
       const h = document.createElement('h2');
       h.textContent = title;
-      document.getElementById('links').append(h);
+      const group = document.createElement('section'), list = document.createElement('ul');
+      group.append(h, list);
+      document.getElementById('links').append(group);
       for (const [name, url, note] of links) {
         if (!/^https?:\/\//.test(url)) continue;
         const a = document.createElement('a'), b = document.createElement('strong'), s = document.createElement('span');
         a.href = url; b.textContent = name; s.textContent = note;
         a.append(b); if (note) a.append(s);
-        document.getElementById('links').append(a);
+        const item = document.createElement('li');
+        item.append(a);
+        list.append(item);
       }
     };
-    section('Your own suggestions', HAYA.own);
-    for (const c of HAYA.alternatives.filter(c => c.id === wanted || c.id === 'general')) section(c.title, c.links);
+    // Links someone added stand with the others, under the same heading
+    for (const c of HAYA.alternatives.filter(c => c.id === wanted || c.id === 'general')) section(c.title, c.id === 'general' ? [...HAYA.own, ...c.links] : c.links);
   }
 </script>
 </body>

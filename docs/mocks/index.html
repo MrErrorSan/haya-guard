@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haya Guard mocks</title>
+<style>
+@font-face{font-family:Commissioner;src:url(site/assets/commissioner.woff2);font-weight:100 900}
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;background:#FDFDFA;color:#23290F;font:17px/1.5 Commissioner,"Segoe UI",sans-serif}
+main{max-width:1480px;margin:auto;padding:48px 32px 96px}
+h1,h2{font-variation-settings:"FLAR" 100;line-height:1.15;margin:0}h1{font-size:40px}h2{font-size:28px;margin:80px 0 8px}h3{font-size:19px;margin:16px 0 4px}
+p{margin:0;max-width:68ch}a{color:#424D1E;text-underline-offset:3px}a:focus-visible{outline:3px solid #7C8A45;outline-offset:3px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 32px;margin-top:24px}
+.f{position:relative;overflow:hidden;background:#fff;border:1px solid #C9CFB6;aspect-ratio:1280/800}
+.f iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0}
+.ph{width:195px;aspect-ratio:390/844}.ph iframe{width:390px;height:844px;transform:scale(.5)}
+.phones{display:flex;gap:32px;margin-top:24px;flex-wrap:wrap}
+</style></head><body><main>
+<h1>Haya Guard mocks</h1>
+<p style="margin-top:12px">Nothing here is final or live. Each picture below is the working page: scroll inside it, or open it full size.</p>
+
+<h2>Round 2</h2>
+<p><a href="block-page.html">The block page</a>, as it now is in the app’s source. Reload it for another reminder.</p>
+<p>Built from the owner's choices: website B, app window B, and the olive under its leaf. <a href="FLAWS.md">What changed and why</a>.</p>
+<div class="set">
+<div><div class="f"><iframe src="site/b2.html" title="Website, round 2" loading="lazy"></iframe></div><h3><a href="site/b2.html">Website: the lid</a></h3><p>A three-picture demo in neutral words, and the new window.</p></div>
+<div><div class="f"><iframe src="ui/b2.html?theme=light" title="App window, round 2, light" loading="lazy"></iframe></div><h3><a href="ui/b2.html?theme=light">App window: the lid</a></h3><p>The bar above it switches screen, state, theme and size.</p></div>
+<div><div class="f"><iframe src="ui/b2.html?theme=dark" title="App window, round 2, dark" loading="lazy"></iframe></div><h3><a href="ui/b2.html?theme=dark">The same at night</a></h3></div>
+</div>
+<div class="phones"><div><div class="f ph"><iframe src="site/b2.html" title="Website, round 2, on a phone" loading="lazy"></iframe></div><h3>Website on a phone</h3></div><div><img src="logo/olive-and-leaf.svg" width="160" height="160" alt="The logo: an olive under its leaf"><h3>Logo, chosen</h3></div></div>
+
+<h1 style="margin-top:120px">Round 1</h1>
+<h2>Logo</h2>
+<p><a href="logo/brand.html">All options at real sizes and in place</a>. The owner chose the recommended one, the olive under its leaf. Every mock uses it from one shared file.</p>
+
+<h2>Website</h2>
+<p><a href="site/BRIEF.md">Brief</a> and <a href="site/RULES.md">rules</a>.</p>
+<div class="set">
+<div><div class="f"><iframe src="site/a.html" title="Website A" loading="lazy"></iframe></div><h3><a href="site/a.html">A. The tab</a>, the safe choice</h3><p>One browser tab, pinned, is the whole demo.</p></div>
+<div><div class="f"><iframe src="site/b.html" title="Website B" loading="lazy"></iframe></div><h3><a href="site/b.html">B. The lid</a>, chosen</h3><p>The page itself lowers its gaze, and opens on something better.</p></div>
+<div><div class="f"><iframe src="site/c.html" title="Website C" loading="lazy"></iframe></div><h3><a href="site/c.html">C. One night</a></h3><p>One evening told by the clock, with the app's five-minute wait running for real. No pinned story.</p></div>
+</div>
+<div class="phones">
+<div><div class="f ph"><iframe src="site/a.html" title="Website A on a phone" loading="lazy"></iframe></div><h3>A</h3></div>
+<div><div class="f ph"><iframe src="site/b.html" title="Website B on a phone" loading="lazy"></iframe></div><h3>B</h3></div>
+<div><div class="f ph"><iframe src="site/c.html" title="Website C on a phone" loading="lazy"></iframe></div><h3>C</h3></div>
+</div>
+
+<h2>App window</h2>
+<p><a href="ui/AUDIT.md">What is wrong today, and what changes</a>. The bar above each window switches screen, state, theme and size.</p>
+<div class="set">
+<div><div class="f"><iframe src="ui/current.html" title="Today's window" loading="lazy"></iframe></div><h3><a href="ui/current.html">Today</a></h3><p>Recreated from the source, for comparison.</p></div>
+<div><div class="f"><iframe src="ui/a.html" title="App A" loading="lazy"></iframe></div><h3><a href="ui/a.html">A. Sidebar</a>, the safe choice</h3><p>Same layout, one clear state, a large reminder.</p></div>
+<div><div class="f"><iframe src="ui/b.html" title="App B" loading="lazy"></iframe></div><h3><a href="ui/b.html">B. The lid</a>, chosen</h3><p>The window is a lowered lid. Tabs on top, so it departs from decision 4.</p></div>
+</div>
+
+<h2>README</h2>
+<p><a href="README-draft.md">Draft of the new README</a>. The real one is unchanged.</p>
+
+<h2>Earlier</h2>
+<p><a href="icon.html">The current icon</a> and <a href="layout.html">the first window layout</a>.</p>
+</main>
+<script>const fit=()=>document.querySelectorAll('.f:not(.ph)').forEach(f=>f.firstElementChild.style.transform=`scale(${f.clientWidth/1280})`);fit();addEventListener('resize',fit)</script>
+</body></html>

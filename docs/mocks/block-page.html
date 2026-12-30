@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<!-- The watcher knows its own page by this title (PAGE_TITLE in engine/src/win/watcher.rs) -->
+<title>Haya Guard</title>
+<style>
+  /* The app's lowered lid: the reminder on it, the light under it. Olive and oil, as in the app. */
+  :root { color-scheme: light dark; --lid: #424D1E; --onlid: #FDFDFA; --ayah: #E6E48C; --quiet: #D3D8B4; --rim: #23290F; --under: #E6E48C; --text: #23290F; --muted: #4A5226; --focus: #23290F; }
+  @media (prefers-color-scheme: dark) { :root { --rim: #E6E48C; --under: #2C3316; --text: #F2F4E4; --muted: #C3CAA3; --focus: #E6E48C; } }
+  @font-face { font-family: "Amiri Quran"; src: url("site/assets/AmiriQuran-Regular.ttf"); }
+  * { box-sizing: border-box; }
+  html { background: var(--under); }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--text); font: 17px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif; text-align: center; }
+  h1, h2, p { margin: 0; }
+  /* The lid takes all the height the links leave, so they are in view with every reminder but the longest */
+  .lid { flex: 1; display: flex; flex-direction: column; align-items: center; background: var(--lid); color: var(--onlid); padding: clamp(20px, 4.5vh, 44px) 24px 0; }
+  .lid img, .lid svg { display: block; width: clamp(40px, 7vh, 60px); height: auto; }
+  h1 { margin-top: 10px; font: 600 24px/1.35 "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  .quiet { color: var(--quiet); }
+  blockquote { margin: auto; padding: clamp(12px, 3vh, 32px) 0 4px; max-width: 860px; text-wrap: balance; }
+  #ar { font: clamp(34px, min(6vw, 8vh), 64px)/2.1 "Amiri Quran", serif; padding-bottom: .3em; color: var(--ayah); }
+  #ar:empty { display: none; }
+  #en { font-size: clamp(18px, 2.6vh, 22px); line-height: 1.45; }
+  #ref { margin-top: 6px; font-size: 15px; }
+  .long { max-width: 1040px; }
+  .long #ar { font-size: clamp(24px, min(3.4vw, 4.4vh), 40px); }
+  .long #en { font-size: 17px; max-width: 860px; margin: auto; }
+  .edge { display: block; flex: none; width: 100%; height: clamp(36px, min(11vh, 10vw), 104px); margin-top: -1px; }
+  .edge .skin { fill: var(--lid); }
+  .edge .rim { fill: var(--rim); }
+  /* Groups stand side by side while there is room */
+  nav { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 56px; padding: clamp(12px, 3vh, 28px) 24px clamp(18px, 4vh, 40px); }
+  h2 { font-size: 17px; font-weight: 600; }
+  ul { list-style: none; margin: 4px auto 0; padding: 0; max-width: 900px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  a { display: block; padding: 8px 14px; border-radius: 4px; color: var(--text); text-decoration: none; }
+  a strong { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  a:hover strong { text-decoration-thickness: 2px; }
+  a span { display: block; font-size: 15px; color: var(--muted); }
+  a:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+</style>
+</head>
+<body>
+<main class="lid">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#A3B05A" d="M9.2 5L13.6 2.6C14.4 5.6 15.9 7.4 17.2 9.6C18.3 11.5 18.9 13.5 19.2 18H16C15.7 14.5 14.9 12.7 13.5 10.9C11.9 8.84 10 7.5 9.2 5Z"/><path fill="#A3B05A" d="M15.77 7.88C31.35 0.65 47.66 10.16 47.1 28.53C46.99 29.08 46.09 29.23 45.82 28.75C41.37 19.72 25.62 9.37 15.23 8.72Z"/><path fill="#E6E48C" d="M17 15.2C23.54 14.16 29.97 20.4 31.35 29.12C32.73 37.85 28.55 45.77 22 46.8C15.46 47.84 9.03 41.6 7.65 32.88C6.27 24.15 10.45 16.23 17 15.2Z"/></svg>
+  <h1>That page is blocked</h1>
+  <p class="quiet">Here is something better.</p>
+  <blockquote id="quote">
+    <p id="ar" dir="rtl" lang="ar"></p>
+    <p id="en"></p>
+    <p id="ref" class="quiet"></p>
+  </blockquote>
+</main>
+<svg class="edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="rim" d="M0 0Q50 196 100 0Z"/><path class="skin" d="M0 0Q50 170 100 0Z"/></svg>
+<nav id="links" aria-label="Alternatives"></nav>
+<!-- Preview made from packaging/page/blocked.html with its data put in. Edit that file, not this one. -->
+<script>const HAYA = {"reminders": [{"ar": "أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ", "en": "Does he not know that Allah sees?", "ref": "Qur'an 96:14"}, {"ar": "قُل لِّلْمُؤْمِنِينَ يَغُضُّوا۟ مِنْ أَبْصَٰرِهِمْ وَيَحْفَظُوا۟ فُرُوجَهُمْ ۚ ذَٰلِكَ أَزْكَىٰ لَهُمْ ۗ إِنَّ ٱللَّهَ خَبِيرٌۢ بِمَا يَصْنَعُونَ", "en": "Tell the believing men to reduce [some] of their vision and guard their private parts. That is purer for them. Indeed, Allah is Acquainted with what they do. (The next ayah, 24:31, gives believing women the same command.)", "ref": "Qur'an 24:30"}, {"ar": "وَلَا تَقْرَبُوا۟ ٱلزِّنَىٰٓ ۖ إِنَّهُۥ كَانَ فَٰحِشَةًۭ وَسَآءَ سَبِيلًۭا", "en": "And do not approach unlawful sexual intercourse. Indeed, it is ever an immorality and is evil as a way.", "ref": "Qur'an 17:32"}, {"ar": "يَعْلَمُ خَآئِنَةَ ٱلْأَعْيُنِ وَمَا تُخْفِى ٱلصُّدُورُ", "en": "He knows that which deceives the eyes and what the breasts conceal.", "ref": "Qur'an 40:19"}, {"ar": "وَأَمَّا مَنْ خَافَ مَقَامَ رَبِّهِۦ وَنَهَى ٱلنَّفْسَ عَنِ ٱلْهَوَىٰ فَإِنَّ ٱلْجَنَّةَ هِىَ ٱلْمَأْوَىٰ", "en": "But as for he who feared the position of his Lord and prevented the soul from [unlawful] inclination, then indeed, Paradise will be [his] refuge.", "ref": "Qur'an 79:40-41"}, {"ar": "قُلْ يَٰعِبَادِىَ ٱلَّذِينَ أَسْرَفُوا۟ عَلَىٰٓ أَنفُسِهِمْ لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ ۚ إِنَّ ٱللَّهَ يَغْفِرُ ٱلذُّنُوبَ جَمِيعًا ۚ إِنَّهُۥ هُوَ ٱلْغَفُورُ ٱلرَّحِيمُ", "en": "Say, \"O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.\"", "ref": "Qur'an 39:53"}, {"ar": "", "en": "Allah's Messenger (ﷺ) said, \"Whoever can guarantee (the chastity of) what is between his two jaw-bones and what is between his two legs (i.e. his tongue and his private parts), I guarantee Paradise for him.\"", "ref": "Sahih al-Bukhari 6474"}, {"ar": "", "en": "The Prophet (ﷺ) said: \"The adultery of the eyes is the sight (to gaze at a forbidden thing)...\"", "ref": "Sahih al-Bukhari 6243 (excerpt)"}, {"ar": "", "en": "The Messenger of Allah (ﷺ) said: \"Have Taqwa of Allah wherever you are, and follow an evil deed with a good one to wipe it out, and treat the people with good behavior.\"", "ref": "Jami` at-Tirmidhi 1987 (Hasan)"}, {"ar": "", "en": "The Prophet (ﷺ) said: \"Every son of Adam sins, and the best of the sinners are the repentant.\"", "ref": "Jami` at-Tirmidhi 2499 (graded Hasan by al-Albani)"}, {"ar": "وَقَالَ ٱلشَّيْطَٰنُ لَمَّا قُضِىَ ٱلْأَمْرُ إِنَّ ٱللَّهَ وَعَدَكُمْ وَعْدَ ٱلْحَقِّ وَوَعَدتُّكُمْ فَأَخْلَفْتُكُمْ ۖ وَمَا كَانَ لِىَ عَلَيْكُم مِّن سُلْطَٰنٍ إِلَّآ أَن دَعَوْتُكُمْ فَٱسْتَجَبْتُمْ لِى ۖ فَلَا تَلُومُونِى وَلُومُوٓا۟ أَنفُسَكُم ۖ مَّآ أَنَا۠ بِمُصْرِخِكُمْ وَمَآ أَنتُم بِمُصْرِخِىَّ ۖ إِنِّى كَفَرْتُ بِمَآ أَشْرَكْتُمُونِ مِن قَبْلُ ۗ إِنَّ ٱلظَّٰلِمِينَ لَهُمْ عَذَابٌ أَلِيمٌۭ", "en": "And Satan will say when the matter has been concluded, \"Indeed, Allah had promised you the promise of truth. And I promised you, but I betrayed you. But I had no authority over you except that I invited you, and you responded to me. So do not blame me; but blame yourselves. I cannot be called to your aid, nor can you be called to my aid. Indeed, I deny your association of me [with Allah] before. Indeed, for the wrongdoers is a painful punishment.\"", "ref": "Qur'an 14:22 (Surah Ibrahim)"}, {"ar": "وَلَا تَحْسَبَنَّ ٱللَّهَ غَٰفِلًا عَمَّا يَعْمَلُ ٱلظَّٰلِمُونَ ۚ إِنَّمَا يُؤَخِّرُهُمْ لِيَوْمٍۢ تَشْخَصُ فِيهِ ٱلْأَبْصَٰرُ", "en": "And never think that Allah is unaware of what the wrongdoers do. He only delays them for a Day when eyes will stare [in horror].", "ref": "Qur'an 14:42 (Surah Ibrahim)"}], "own": [], "alternatives": [{"id": "general", "title": "Something better for the next ten minutes", "links": [["Quran.com", "https://quran.com/", "Read or listen to a few ayat"], ["Yaqeen Institute", "https://yaqeeninstitute.org/", "Articles and talks"], ["Sunnah.com", "https://sunnah.com/", "Hadith collections"]]}]};</script>
+<script>
+  if (typeof HAYA !== 'undefined') {
+    const q = HAYA.reminders[Math.floor(Math.random() * HAYA.reminders.length)];
+    ar.textContent = q.ar; en.textContent = q.en; ref.textContent = q.ref;
+    quote.classList.toggle('long', (q.ar || '').length > 120 || q.en.length > 220);
+    const wanted = new URLSearchParams(location.search).get('c');
+    const section = (title, links) => {
+      if (!links.length) return;
+      const h = document.createElement('h2');
+      h.textContent = title;
+      const group = document.createElement('section'), list = document.createElement('ul');
+      group.append(h, list);
+      document.getElementById('links').append(group);
+      for (const [name, url, note] of links) {
+        if (!/^https?:\/\//.test(url)) continue;
+        const a = document.createElement('a'), b = document.createElement('strong'), s = document.createElement('span');
+        a.href = url; b.textContent = name; s.textContent = note;
+        a.append(b); if (note) a.append(s);
+        const item = document.createElement('li');
+        item.append(a);
+        list.append(item);
+      }
+    };
+    // Links someone added stand with the others, under the same heading
+    for (const c of HAYA.alternatives.filter(c => c.id === wanted || c.id === 'general')) section(c.title, c.id === 'general' ? [...HAYA.own, ...c.links] : c.links);
+  }
+</script>
+</body>
+</html>

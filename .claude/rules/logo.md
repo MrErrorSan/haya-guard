@@ -11,11 +11,11 @@ Read this before drawing or changing the logo, the app icon or the tray icon.
 
 ## This logo
 
-- **Being redesigned.** The closed eyelid on an olive tile was sent back: the stubby lashes look crude, and it depends on its tile.
+- **Chosen 2026-12-31: an olive under its leaf,** in `docs/mocks/logo/olive-and-leaf*.svg` (`-icon` for the taskbar, `-on-dark` for dark
+  grounds). The leaf lies over the olive as a lid over an eye. The closed eyelid on an olive tile was sent back.
 - **What stays:** the meaning (Surah An-Nur 24:30, lowering the gaze, and 24:35, the lamp and its olive oil) and the olive and oil colours,
   in steps that hold on a light and a dark taskbar.
 - No crossed-out eye, "18+", stop sign, mosque, dome, crescent and star, lantern clip art or lettering of scripture.
-- When the owner picks a mark, record it here and in a BRAND.md.
 
 ## The idea
 

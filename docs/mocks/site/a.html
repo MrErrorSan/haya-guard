@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-g="oil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block adult sites on Windows, in every app | Haya Guard</title>
+<meta name="description" content="Haya Guard is a Windows app that blocks adult sites in every app on your PC. In your browser, an ayah or hadith takes their place, with a better place to go.">
+<meta name="theme-color" content="#E6E48C">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/commissioner.woff2" as="font" type="font/woff2" crossorigin>
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('move')</script>
+<style>
+@font-face{font-family:Commissioner;src:url(assets/commissioner.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Amiri Quran";src:url(assets/AmiriQuran-Regular.ttf);font-display:swap}
+:root{--olive:#424D1E;--oil:#E6E48C;--deep:#23290F;--leaf:#7C8A45;--white:#FDFDFA;
+  /* Page spacing: every gap outside the windows is one of these */
+  --s1:8px;--s2:16px;--s3:24px;--s4:40px;--s5:64px;--s6:clamp(72px,8vw,128px);
+  --bar:68px;--side:clamp(20px,3.6vw,72px);--ui:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--out:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:var(--bar);-webkit-text-size-adjust:100%}
+body{font:1.125rem/1.5 Commissioner,"Segoe UI",sans-serif;color:var(--deep);background:var(--deep)}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+img,svg{display:block}[hidden]{display:none}
+::selection{background:var(--leaf);color:var(--white)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1,h2{font-weight:640;font-variation-settings:"FLAR" 100;letter-spacing:-.015em;line-height:1.06;text-wrap:balance}
+p{text-wrap:pretty}
+.btn{display:inline-block;background:var(--olive);color:var(--white);font-weight:640;text-decoration:none;padding:var(--s2) var(--s3);border-radius:4px;line-height:1.2;transition:background-color .12s}
+.btn:hover{background:var(--deep)}
+.skip{position:fixed;left:var(--side);top:-80px;z-index:60;background:var(--deep);color:var(--oil);padding:.7rem 1rem}.skip:focus{top:12px}
+
+/* Header: takes the ground of whatever is under it */
+.top{position:absolute;inset:0 0 auto;z-index:30;height:var(--bar);display:flex;align-items:center;gap:1.8rem;padding:0 var(--side);background:var(--oil);font-size:1rem;font-weight:560;}
+.move .top{position:fixed}
+.top .name{display:flex;align-items:center;gap:.7rem;margin-right:auto;font-size:1.25rem;font-weight:660;letter-spacing:-.015em;text-decoration:none;font-variation-settings:"FLAR" 100}
+.top .name img{width:34px;height:34px}.top .od{display:none}
+.top a:not(.btn,.name){text-decoration-color:transparent;padding:.5rem 0}.top a:not(.btn,.name):hover{text-decoration-color:currentColor}
+.top .btn{padding:.6rem 1.05rem;transition:none}
+[data-g=deep] .top{background:var(--deep)}[data-g=olive] .top{background:var(--olive)}[data-g=white] .top{background:var(--white)}
+:is([data-g=deep],[data-g=olive]) .top{color:var(--white)}
+:is([data-g=deep],[data-g=olive]) .top .btn{background:var(--oil);color:var(--deep)}
+:is([data-g=deep],[data-g=olive]) .top .od{display:block}:is([data-g=deep],[data-g=olive]) .top .ol{display:none}
+
+/* Hero and story */
+.stage{position:relative;background:var(--oil);
+  --wl:calc(var(--side) + 28.5vw);--wt:calc(var(--bar) + 10px);--ww:calc(100vw - var(--wl) - var(--side));--wh:calc(100svh - var(--wt) - clamp(28px,4.5svh,48px));--hx:calc(50.5vw - var(--wl));--hy:5svh}
+.move .story{height:640svh}
+.move .stage{position:sticky;top:0;height:100svh;min-height:540px;overflow:hidden}
+[data-s=deep] .stage{background:var(--deep);color:var(--white)}
+.first{position:relative;height:100svh;min-height:540px;overflow:hidden}.move .first{position:absolute;inset:0;min-height:0;height:auto}
+.hello{position:absolute;z-index:3;left:var(--side);width:calc(50.5vw - var(--side) - 40px);top:var(--bar);bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-bottom:7svh}
+h1{font-size:clamp(2.2rem,min(4.15vw,9svh),5.4rem)}
+.hello p{font-size:clamp(1.15rem,1.55vw,1.5rem);line-height:1.45;max-width:26em;margin:var(--s3) 0 var(--s4)}
+.hello .btn{font-size:1.25rem}.hello small{font-size:1rem;margin-top:var(--s2)}
+.pic{position:relative}
+.move .pic,.first .pic{position:absolute;left:var(--wl);top:var(--wt);width:var(--ww);height:var(--wh)}
+.first .pic{transform:translate(var(--hx),var(--hy))}
+.steps{list-style:none;padding:0}
+.say h2{font-size:clamp(1.9rem,min(3.25vw,7svh),4rem)}
+.say p{font-size:clamp(1.1rem,1.4vw,1.4rem);line-height:1.45;margin-top:var(--s2);max-width:19em}
+.move .say{position:absolute;left:var(--side);width:25.5vw;top:calc(var(--wt) + 2px);visibility:hidden}
+.move .steps>.on .say{visibility:visible}
+.cut,.cut *{transition:none!important}
+.move .steps .pic{visibility:hidden}.move .still{display:none}
+.past{position:absolute;left:var(--side);bottom:clamp(28px,4.5svh,48px);z-index:4;font-size:1rem;padding:.4rem 0;opacity:0;visibility:hidden;transition:opacity .2s}
+.telling .past{opacity:1;visibility:visible}html:not(.move) :is(.past,.ptr,.rip){display:none}
+.ptr{position:absolute;left:0;top:0;z-index:9;width:34px;height:34px;margin:-3px 0 0 -4px;opacity:0;transition:opacity .15s;transform-origin:4px 3px}
+.rip{position:absolute;left:0;top:0;z-index:8;width:0;height:0}
+.rip i{position:absolute;width:92px;height:92px;left:-46px;top:-46px;border-radius:50%;border:5px solid var(--leaf);opacity:0}
+.rip.go i{animation:rip .62s ease-out}@keyframes rip{0%{transform:scale(.12);opacity:1}55%{opacity:1}to{transform:scale(1);opacity:0}}
+
+/* Windows. Everything inside follows the frame's own font size */
+.fr,.win{font:clamp(14px,calc(.62vw + 7.6px),20px)/1.45 var(--ui);color:#1f2214;background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px #23290f2e,0 22px 56px -12px #23290f73}
+.fr{position:absolute;inset:0}.fr h3,.fr h4,.win h3,.win h4{font-weight:600}
+.sh{display:none}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.3}
+.strip{flex:none;height:42px;display:flex;align-items:flex-end;background:#dfe2d8;color:#3c4033;font-size:13px}
+.tab{display:flex;align-items:center;gap:9px;width:232px;height:34px;margin-left:8px;padding:0 10px 0 12px;background:#fff;border-radius:8px 8px 0 0;color:#1f2214}
+.tab b{font-weight:400;flex:1;white-space:nowrap;overflow:hidden}.tab img{width:17px;height:17px}.tab .i:last-child{width:12px;height:12px}
+.strip>.i{margin:0 0 9px 13px}
+.caps{margin-left:auto;align-self:flex-start;display:flex}.caps .i{width:46px;height:32px;padding:10px 0;stroke-width:1.1}
+.bar{flex:none;height:46px;display:flex;align-items:center;gap:18px;padding:0 14px 0 16px;border-bottom:1px solid #e3e5dd;color:#4a4e40}.dim{opacity:.35}
+.addr{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:32px;padding:0 14px;border-radius:4px;background:#eef0ea;color:#2b2f20;font-size:14px}.addr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg{position:relative;flex:1;min-height:0;overflow:hidden}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #c9cdbd;border-top-color:var(--olive)}.move .spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.l .addr{color:#63684f}
+
+.srch{padding:1.5em 2.4em 0 3.4em}
+.sbox{display:flex;justify-content:space-between;align-items:center;max-width:36em;height:2.7em;padding:0 1.1em;border:1px solid #c6cab9;border-radius:4px;font-size:1.05em}
+.kinds{display:flex;gap:1.6em;margin-top:.9em;padding-bottom:0;border-bottom:1px solid #e3e5dd;color:#555a47;font-size:.92em}.kinds span{padding-bottom:.55em}.kinds .on{color:#1f2214;font-weight:600;box-shadow:inset 0 -3px #1f2214}.kinds em{margin-left:auto;font-style:normal}
+.srch ol{list-style:none;padding:0;max-width:41em}.srch li{padding-top:1.35em}.srch small{display:block;font-size:.86em;color:#555a47}.srch strong{display:block;width:fit-content;font-size:1.28em;line-height:1.35;font-weight:400;color:#1b3f8f}.srch li span{display:block;color:#454a39}
+.over .hit strong{text-decoration:underline;text-decoration-thickness:1px}
+
+.home .pg,.fr:has(.bl) .pg{background:#F4F6EE}
+.bl{width:min(44em,100%);margin:0 auto;padding:2.3em 1.5em 5em;color:#20260F}
+.mu{color:#5A6244}
+.top3{text-align:center}.top3 img{width:4em;height:4em;margin:0 auto .8em}.top3 h3{font-size:1.7em;line-height:1.25}
+blockquote{text-align:center}blockquote cite{display:block;font-style:normal;font-size:.88em;color:#5A6244;margin-top:.45em}
+.ar{font-family:"Amiri Quran",serif;line-height:2.1}
+.bl blockquote{margin-top:1.5em;font-size:1.22em}.bl .ar{font-size:min(3em,4.5vw);line-height:1.95;padding-bottom:.3em;color:#20260F}
+.links h4{font-size:1.12em;margin:2.9em 0 .25em}.ln{padding:.72em .75em;margin:0 -.75em;border-radius:4px}.ln+.ln{border-top:1px solid #D6DBC6;border-radius:0}.ln strong{color:#4B5822;font-weight:600}.ln span{display:block;font-size:.9em;color:#5A6244}
+.over4 .ln:nth-child(2){background:#fff}
+.thumb{position:absolute;right:4px;top:6px;width:6px;height:52%;border-radius:3px;background:#9aa184}
+.down :is(.top3,blockquote){display:none}.down .bl{padding-top:.4em}.down h4:first-child{margin-top:1em}.down .thumb{top:auto;bottom:6px}
+.menu{position:absolute;z-index:3;right:10px;top:84px;width:290px;padding:6px 0;border-radius:8px;background:#fff;box-shadow:0 0 0 1px #23290f24,0 12px 32px #23290f40;font-size:14px;visibility:hidden}
+.menu span{display:flex;justify-content:space-between;padding:7px 16px}.menu kbd{font:inherit;color:#63684f}.menu hr{border:0;border-top:1px solid #e3e5dd;margin:6px 0}.menu.show{visibility:visible}.menu.at .np{background:#e9ece1}
+
+.priv,.pw{position:absolute;inset:0}
+.dark{background:#2b2e24;color:#eceee4;box-shadow:0 0 0 1px #00000059,0 26px 60px -8px #23290f8c}.dark .strip{background:#1c1e16;color:#c9ccbd}.dark .tab{background:#34382b;color:#eceee4}.dark .bar{background:#34382b;border-color:#34382b;color:#d5d8c9}.dark .addr{background:#23261c;color:#b9bda9}.np0{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 2em 4em}.np0 h3{font-size:1.7em;line-height:1.3;text-wrap:balance}.np0 p{margin-top:.5em;color:#c9ccbd;font-size:1.1em}
+.ask{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1.4em 2em;background:#F4F6EE;color:#20260F}
+.priv .ask{position:absolute;inset:0;box-shadow:0 0 0 1px #23290f2e,0 22px 56px -12px #23290f73;border-radius:8px;font:clamp(14px,calc(.62vw + 7.6px),20px)/1.45 var(--ui)}
+.ask>img{width:4em;height:4em;margin-bottom:1.2em}.ask blockquote{max-width:33em;font-size:1.15em;text-wrap:balance}.ask .ar{font-size:1.62em;padding-bottom:.25em}
+.ask h3{font-size:1.42em;line-height:1.3;margin-top:1.15em;font-weight:600;text-wrap:balance}.ask>img+h3{margin-top:0}.ask .mu{max-width:36em;margin-top:.3em;text-wrap:balance}
+.bs{display:flex;gap:12px;margin-top:1.5em}.b{padding:.5em 1.15em;border-radius:4px;border:1px solid #D6DBC6;background:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}.b.pri{background:#4B5822;border-color:#4B5822;color:#fff;font-weight:600}.b.go{min-width:8.2em}.b.off{color:#696f58}
+.tt{flex:none;height:32px;display:flex;align-items:center;gap:9px;padding-left:12px;font-size:12.5px;background:#F4F6EE;color:#20260F}.tt img{width:17px;height:17px}
+.clock{font-size:5.2em;line-height:1.15;font-weight:600;margin-top:.12em;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.move .p6 .win{position:absolute;inset:0}.move .p6 .w2{visibility:hidden}.move .p6.then .w2{visibility:inherit}.move .p6.then .w1{visibility:hidden}
+.move :is(.p5,.p6){transition:transform .2s var(--out),opacity .12s;transform:scale(.965);opacity:0}.move :is(.p5,.p6).up{transform:none;opacity:1}
+.move .p5 .ask{visibility:hidden}.move .p5.q .ask{visibility:inherit}.move .p5.q .pw{visibility:hidden}
+
+/* The app: one heading, one large window that runs off the bottom */
+.sect{padding:var(--s6) var(--side)}
+.looks{background:var(--olive);color:var(--white);padding-bottom:0;overflow:hidden}
+.looks h2{font-size:clamp(2.2rem,5vw,5.6rem);max-width:15em}.looks>p{font-size:clamp(1.15rem,1.6vw,1.5rem);margin-top:var(--s2);max-width:34em;text-wrap:balance}
+.looks .win{width:min(1180px,86%);margin:var(--s5) 0 -8px auto;border-radius:8px 8px 0 0;font-size:clamp(15px,1.32vw,20px);background:#F4F6EE;box-shadow:0 0 0 1px #0003,0 24px 64px #0007}
+.app{display:grid;grid-template-columns:12.5em 1fr;color:#20260F}.nav{border-right:1px solid #D6DBC6;padding:.8em .75em;display:flex;flex-direction:column;gap:.25em}.nav>*{padding:.5em .75em;border-radius:4px;color:#5A6244}.nav b{background:#fff;color:#20260F;font-weight:600}
+.main{padding:1.7em 2.2em 3em}.main h3{font-size:1.6em;line-height:1.3}.main h4{font-size:1.07em;margin-top:2em}.main small{display:block;font-size:.87em;margin-top:.6em}
+.fd{display:flex;gap:8px;margin-top:.7em}.f{flex:1;min-width:0;padding:.5em .8em;border:1px solid #D6DBC6;border-radius:4px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dis{opacity:.55}.ok{margin-top:.7em;color:#4B5822;font-weight:600}
+
+/* Will it work: a short table */
+.works{background:var(--white);padding-block:var(--s5)}.works h2{font-size:clamp(1.8rem,2.6vw,2.8rem);margin-bottom:var(--s3)}
+.works dl{display:grid;grid-template-columns:max-content minmax(0,1fr);max-width:62rem}.works dt{font-weight:640;padding:var(--s2) var(--s5) var(--s2) 0}.works dd{margin:0;padding:var(--s2) 0;max-width:46rem}.works dt+dd{border:0}.works :is(dt,dd):nth-child(n+3){border-top:1px solid #d5d8c6}.works dd{max-width:none;text-wrap:balance}
+
+/* Install: the largest thing after the hero */
+.inst{background:var(--oil);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:var(--s5) var(--s5);align-items:start}
+.inst h2{grid-column:1/-1;font-size:clamp(2rem,10.2vw,13.4rem);line-height:.95;letter-spacing:-.02em;margin-left:-.04em;white-space:nowrap}
+.get .btn{font-size:clamp(1.4rem,2vw,2rem);padding:var(--s3) var(--s4)}.get p{margin-top:var(--s3);max-width:27em}.get p+p{margin-top:var(--s2)}
+.warn{margin:0}.warn figcaption{font-size:1.2rem;margin-bottom:var(--s3);max-width:34em}.warn b{font-weight:700}
+.dlgs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.dlg{background:#0067b8;color:#fff;border-radius:8px;font:15px/1.42 var(--ui);padding:22px 24px 24px;min-height:290px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px -18px #23290fb3}
+.dlg strong{font-size:20px;line-height:1.25;font-weight:400}.dlg u{text-underline-offset:3px}.dlg .r{margin-top:auto;display:flex;gap:16px;justify-content:flex-end}.dlg .r>span{border:2px solid #fff;border-radius:4px;padding:6px 14px;white-space:nowrap}
+.mk{position:relative}.mk::before{content:"";position:absolute;inset:-8px;border:4px solid var(--oil);border-radius:8px}u.mk::before{inset:-7px -9px}.mk svg{position:absolute;left:calc(50% + 2px);top:62%;width:32px;height:32px;z-index:1}
+
+/* Questions */
+.ask4{background:var(--deep);color:var(--white)}.ask4 h2{font-size:clamp(1.8rem,2.6vw,2.8rem);margin-bottom:var(--s3)}.ask4 details{max-width:46rem;padding:12px 0}
+summary{cursor:pointer;font-weight:620;font-size:1.25rem;line-height:1.35}summary::marker{font-size:.8em;color:var(--oil)}details p{margin:var(--s1) 0 var(--s2);max-width:36em}
+footer a{display:inline-block;padding:.2rem 0}
+footer{background:var(--deep);color:#d9dcc8;padding:0 var(--side) var(--s4);font-size:1rem}footer p{max-width:62em}footer p+p{margin-top:var(--s1)}
+
+/* Without motion: every step is a still picture */
+html:not(.move) .say p{max-width:26em}
+html:not(.move) .steps>li{padding:clamp(3rem,8svh,5rem) var(--side);display:grid;grid-template-columns:25.5vw minmax(0,1fr);gap:3vw;background:var(--oil)}
+html:not(.move) .steps>li:nth-child(-n+2){background:var(--deep);color:var(--white)}
+html:not(.move) .steps .pic{height:min(56vw,640px)}
+html:not(.move) .steps :is(.p5,.p6){height:auto}html:not(.move) :is(.priv,.p6){position:relative;display:grid;gap:var(--s3)}html:not(.move) .pw{position:relative;height:320px}html:not(.move) .p5 .ask{position:relative;inset:auto}html:not(.move) .steps .ask{padding-block:2.4em}
+
+@media(max-width:900px){
+:root{--bar:60px}.top{gap:1.1rem}.top .src{display:none}.top .name{font-size:1.15rem;gap:.55rem}.top .name img{width:30px;height:30px}.top .btn{padding:.55rem .9rem}
+.stage{--edge:clamp(10px,4vw,40px);--wl:var(--edge);--wt:calc(var(--bar) + 154px);--ww:calc(100vw - 2*var(--edge));--wh:calc(100svh - var(--wt) - 14px);--hx:0px;--hy:240px}
+.hello{position:relative;left:auto;top:auto;bottom:auto;width:auto;display:block;padding:calc(var(--bar) + 2.2svh) var(--side) 0}
+h1{font-size:clamp(1.8rem,min(8.7vw,5.6svh),3.6rem)}.hello p{font-size:1.1rem;margin:.9rem 0 1.2rem;max-width:32em}.hello .btn{font-size:1.15rem;padding:.9rem 1.4rem}.hello small{display:block;text-wrap:balance;font-size:.95rem;margin-top:.6rem}
+.move .say{width:auto;right:var(--side);top:calc(var(--bar) + 10px)}.say h2{font-size:clamp(2rem,min(8.6vw,5.4svh),3.2rem)}.say p{font-size:1.08rem;margin-top:.55rem;max-width:32em}
+.past{display:none}.ptr{width:30px;height:30px}
+.fr,.win,.priv .ask{font-size:15px}.strip .caps .i{width:38px}.tab{width:178px}.bar{gap:13px;padding:0 10px}.bar .dim{display:none}.addr{padding:0 12px}
+.srch{padding:1.1em 1.2em 0}.kinds{gap:1.2em}.kinds span:nth-child(4),.kinds em{display:none}.srch strong{font-size:1.18em}.srch li{padding-top:1.1em}
+.bl{padding:1.7em 1.4em 4em}.bl .ar{font-size:min(3.2em,10.4vw)}.menu{width:266px}
+.ask{padding:1em 1.2em}.ask blockquote{font-size:1em}.ask>img{width:3.2em;height:3.2em;margin-bottom:.8em}.ask h3{font-size:1.3em;margin-top:.9em}
+.w1 .ask{padding-block:.4em}.w1 .ask>img{width:2.7em;height:2.7em;margin-bottom:.35em}.w1 blockquote{font-size:.94em}.w1 .bs{margin-top:.8em;gap:9px}
+.bs{margin-top:1.1em}
+.looks .win{width:100%;margin-top:var(--s4)}.inst{grid-template-columns:minmax(0,1fr);gap:var(--s4)}.works dt{padding-right:var(--s3)}
+html:not(.move) .first{height:auto;padding-bottom:0}html:not(.move) .first .pic{position:relative;left:auto;top:auto;transform:none;margin:1.8rem auto 0;height:430px}html:not(.move) .first .fr{border-radius:8px 8px 0 0}
+html:not(.move) .steps>li{grid-template-columns:minmax(0,1fr);gap:1.6rem;padding-inline:var(--side)}html:not(.move) .steps .pic{height:640px}html:not(.move) .steps .p2{height:320px}html:not(.move) .steps :is(.p5,.p6){height:auto}html:not(.move) .p6 .win{width:100%}
+}
+@media(max-width:560px){
+.bs{flex-direction:column;align-self:stretch}.p5 .bs{flex-direction:column}
+.ask .ar{font-size:1.5em;line-height:2}
+.dlgs{grid-template-columns:1fr}.dlg{min-height:250px}.get .btn{display:block;text-align:center;padding-inline:var(--s2)}.works dl{display:block}.works dt{padding:var(--s2) 0 0}.works dd{padding:4px 0 var(--s2)}.works dd:nth-child(n+3){border-top:0}
+.app{grid-template-columns:minmax(0,1fr)}.fd{flex-direction:column}.fd .b{text-align:center}.nav{flex-direction:row;border-right:0;border-bottom:1px solid #D6DBC6;gap:0;padding:.4em .5em}.nav>*{padding:.5em .55em;font-size:.92em}.nav :nth-child(n+4){display:none}.main{padding:1.3em 1.1em 2.4em}
+}
+@media(max-width:900px) and (max-height:760px){.w1 .lng{display:none}.w1 .sh{display:block}.priv .ask>img{display:none}.stage{--wt:calc(var(--bar) + 88px)}.move .say p{display:none}.move .srch li span{display:none}.bl{padding-top:1.1em}}
+@media(min-width:901px) and (max-height:780px){.w1 .ask{padding-block:.6em}.w1 .ask>img{width:3em;height:3em;margin-bottom:.7em}.w1 .bs{margin-top:1.1em}.w1 .ask h3{margin-top:.8em}.w1 blockquote{font-size:1.08em}}
+@media(min-width:561px) and (max-width:900px) and (max-height:900px){h1{font-size:clamp(1.8rem,5svh,3.6rem)}.hello{padding-top:calc(var(--bar) + 8px)}.bl{padding-top:1em}.bl .top3 img{width:3em;height:3em;margin-bottom:.4em}.bl blockquote{margin-top:.7em}.bl .ar{font-size:2.5em}}
+@media(max-width:560px) and (min-height:761px) and (max-height:900px){.bl{padding-top:1em}.bl .top3 img{width:3em;height:3em;margin-bottom:.4em}.bl blockquote{margin-top:1em}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="min" viewBox="0 0 12 12"><path d="M1 6h10"/></symbol><symbol id="max" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/></symbol><symbol id="x" viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></symbol>
+<symbol id="plus" viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11"/></symbol><symbol id="back" viewBox="0 0 16 16"><path d="M14 8H2.5M7.5 3l-5 5 5 5"/></symbol><symbol id="fwd" viewBox="0 0 16 16"><path d="M2 8h11.5M8.5 3l5 5-5 5"/></symbol>
+<symbol id="reload" viewBox="0 0 16 16"><path d="M13.4 8a5.4 5.4 0 1 1-1.6-3.8L13.5 6M13.5 2.3V6H9.8"/></symbol><symbol id="dots" viewBox="0 0 16 16"><path d="M8 2.6v.1M8 8v.1M8 13.4v.1" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="find" viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="4.6"/><path d="M10.2 10.2L14 14"/></symbol><symbol id="file" viewBox="0 0 16 16"><path d="M3.5 1.8h6l3 3v9.4h-9zM9.3 1.8V5h3.2"/></symbol>
+<symbol id="globe" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c-4 4-4 8 0 12M8 2c4 4 4 8 0 12"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 2v17.2l4.5-4.1 2.9 6.7 3-1.3-2.9-6.6h6.2z" fill="#fff" stroke="#14170a" stroke-width="1.3" stroke-linejoin="round"/></symbol></defs></svg>
+<a class="skip" href="#works">Skip to what it needs and how to install it</a>
+<header class="top"><a class="name" href="./a.html"><img class="ol" src="assets/logo.svg" width="48" height="48" alt=""><img class="od" src="assets/logo-on-dark.svg" width="48" height="48" alt="">Haya Guard</a><a href="#install">Install</a><a class="src" href="https://github.com/MrErrorSan/haya-guard">Source</a><a class="btn" href="https://github.com/MrErrorSan/haya-guard/releases/latest">Download</a></header>
+<main>
+<section class="story" aria-label="How it works"><div class="stage">
+<div class="first"><div class="hello"><h1>The wrong page opens. Haya&nbsp;Guard turns&nbsp;it into a better one.</h1><p>A Windows app that blocks adult sites in every app on your PC. In your browser, an ayah or hadith takes their place, with a better place to go.</p><a class="btn" href="https://github.com/MrErrorSan/haya-guard/releases/latest">Download for Windows</a><small>Free and open source, under the GPL. For Windows 10 and 11.</small></div>
+<div class="pic p0"><div class="fr home" role="img" aria-label="A browser tab showing Haya Guard’s page, with an ayah in Arabic and English and links to better places"><div class="strip"><span class="tab"><img src="assets/logo.svg" width="48" height="48" alt=""><b>Haya Guard</b><svg class="i " aria-hidden="true"><use href="#x"/></svg></span><svg class="i " aria-hidden="true"><use href="#plus"/></svg><span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="bar"><svg class="i " aria-hidden="true"><use href="#back"/></svg><svg class="i dim" aria-hidden="true"><use href="#fwd"/></svg><svg class="i " aria-hidden="true"><use href="#reload"/></svg><span class="addr"><svg class="i " aria-hidden="true"><use href="#file"/></svg><span>C:/Program Files/Haya Guard/page/blocked.html</span></span><svg class="i more" aria-hidden="true"><use href="#dots"/></svg></div><div class="pg"><div class="bl"><div class="top3"><img src="assets/logo.svg" width="48" height="48" alt=""><h3>That page is blocked</h3><p class="mu">It isn’t good for you. Here is something better.</p></div><blockquote class=""><p class="ar" lang="ar" dir="rtl">أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ</p><p>Does he not know that Allah sees?</p><cite>Qur'an 96:14</cite></blockquote><div class="links"><h4>Clean places to read example and example</h4><div class="ln"><strong>Example site</strong><span>Official new chapters, free</span></div><div class="ln"><strong>Example site</strong><span>Official English releases</span></div><div class="ln"><strong>EXAMPLE</strong><span>Official webexample; stay in the all-ages genres</span></div><h4>Something better for the next ten minutes</h4><div class="ln"><strong>Quran.com</strong><span>Read or listen to a few ayat</span></div><div class="ln"><strong>Yaqeen Institute</strong><span>Articles and talks</span></div><div class="ln"><strong>Sunnah.com</strong><span>Hadith collections</span></div></div></div><i class="thumb"></i></div><div class="menu"><span>New tab<kbd>Ctrl+T</kbd></span><span>New window<kbd>Ctrl+N</kbd></span><span class="np">New private window<kbd>Ctrl+Shift+N</kbd></span><hr><span>History</span><span>Downloads<kbd>Ctrl+J</kbd></span><span>Bookmarks</span><hr><span>Settings</span></div></div></div></div>
+<ol class="steps">
+<li><div class="say"><h2>An ordinary evening.</h2><p>You search for something to read.</p></div><div class="pic p1"><div class="fr s" role="img" aria-label="A browser window with a search for “read example online” and 4 ordinary results"><div class="strip"><span class="tab"><svg class="i " aria-hidden="true"><use href="#find"/></svg><b>read example online</b><svg class="i " aria-hidden="true"><use href="#x"/></svg></span><svg class="i " aria-hidden="true"><use href="#plus"/></svg><span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="bar"><svg class="i " aria-hidden="true"><use href="#back"/></svg><svg class="i dim" aria-hidden="true"><use href="#fwd"/></svg><svg class="i " aria-hidden="true"><use href="#reload"/></svg><span class="addr"><svg class="i " aria-hidden="true"><use href="#find"/></svg><span>read example online</span></span><svg class="i more" aria-hidden="true"><use href="#dots"/></svg></div><div class="pg"><div class="srch"><div class="sbox">read example online<svg class="i " aria-hidden="true"><use href="#find"/></svg></div><div class="kinds"><span class="on">All</span><span>Images</span><span>Videos</span><span>News</span><em>SafeSearch is on</em></div><ol><li><small>Town library › Books, Example</small><strong>Example at the library</strong><span>Borrow volumes to read at home, or read some of them online with your library card.</span></li><li><small>The reading list › Guides</small><strong>Where to start with example: 12 first series</strong><span>A short guide for new readers, sorted by age and by how long each series is.</span></li><li class=hit><small>Chapters online › Read</small><strong>Read example online, all chapters</strong><span>New chapters every day. No sign-up needed.</span></li><li><small>Encyclopedia › Example</small><strong>Example</strong><span>Example and graphic novels from Japan. The article covers their history, styles and publishers.</span></li></ol></div></div></div></div></li>
+<li><div class="say"><h2>One link leads somewhere else.</h2><p>You won’t see that page here either.</p></div><div class="pic p2"><div class="fr l" role="img" aria-label="The same tab, now blank, with the title “Loading…”"><div class="strip"><span class="tab"><i class="spin"></i><b>Loading…</b><svg class="i " aria-hidden="true"><use href="#x"/></svg></span><svg class="i " aria-hidden="true"><use href="#plus"/></svg><span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="bar"><svg class="i " aria-hidden="true"><use href="#back"/></svg><svg class="i dim" aria-hidden="true"><use href="#fwd"/></svg><svg class="i " aria-hidden="true"><use href="#reload"/></svg><span class="addr"><span>Loading…</span></span><svg class="i more" aria-hidden="true"><use href="#dots"/></svg></div><div class="pg"></div></div></div></li>
+<li><div class="say"><h2>The same tab turns into this.</h2><p>In a test in Chrome, it took less than half a second.</p></div><div class="pic still"><div class="fr " role="img" aria-label="The same tab shows Haya Guard’s page: That page is blocked. It isn’t good for you. Here is something better. Does he not know that Allah sees? Qur’an 96:14"><div class="strip"><span class="tab"><img src="assets/logo.svg" width="48" height="48" alt=""><b>Haya Guard</b><svg class="i " aria-hidden="true"><use href="#x"/></svg></span><svg class="i " aria-hidden="true"><use href="#plus"/></svg><span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="bar"><svg class="i " aria-hidden="true"><use href="#back"/></svg><svg class="i dim" aria-hidden="true"><use href="#fwd"/></svg><svg class="i " aria-hidden="true"><use href="#reload"/></svg><span class="addr"><svg class="i " aria-hidden="true"><use href="#file"/></svg><span>C:/Program Files/Haya Guard/page/blocked.html</span></span><svg class="i more" aria-hidden="true"><use href="#dots"/></svg></div><div class="pg"><div class="bl"><div class="top3"><img src="assets/logo.svg" width="48" height="48" alt=""><h3>That page is blocked</h3><p class="mu">It isn’t good for you. Here is something better.</p></div><blockquote class=""><p class="ar" lang="ar" dir="rtl">أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ</p><p>Does he not know that Allah sees?</p><cite>Qur'an 96:14</cite></blockquote><div class="links"><h4>Clean places to read example and example</h4><div class="ln"><strong>Example site</strong><span>Official new chapters, free</span></div><div class="ln"><strong>Example site</strong><span>Official English releases</span></div><div class="ln"><strong>EXAMPLE</strong><span>Official webexample; stay in the all-ages genres</span></div><h4>Something better for the next ten minutes</h4><div class="ln"><strong>Quran.com</strong><span>Read or listen to a few ayat</span></div><div class="ln"><strong>Yaqeen Institute</strong><span>Articles and talks</span></div><div class="ln"><strong>Sunnah.com</strong><span>Hadith collections</span></div></div></div><i class="thumb"></i></div></div></div></li>
+<li><div class="say"><h2>With what you came for.</h2><p>Clean places to read, then something better for ten minutes.</p></div><div class="pic still"><div class="fr down" role="img" aria-label="Further down the same page: clean places to read example and example, Example, Example site and EXAMPLE. Then Quran.com, Yaqeen Institute and Sunnah.com"><div class="strip"><span class="tab"><img src="assets/logo.svg" width="48" height="48" alt=""><b>Haya Guard</b><svg class="i " aria-hidden="true"><use href="#x"/></svg></span><svg class="i " aria-hidden="true"><use href="#plus"/></svg><span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="bar"><svg class="i " aria-hidden="true"><use href="#back"/></svg><svg class="i dim" aria-hidden="true"><use href="#fwd"/></svg><svg class="i " aria-hidden="true"><use href="#reload"/></svg><span class="addr"><svg class="i " aria-hidden="true"><use href="#file"/></svg><span>C:/Program Files/Haya Guard/page/blocked.html</span></span><svg class="i more" aria-hidden="true"><use href="#dots"/></svg></div><div class="pg"><div class="bl"><div class="top3"><img src="assets/logo.svg" width="48" height="48" alt=""><h3>That page is blocked</h3><p class="mu">It isn’t good for you. Here is something better.</p></div><blockquote class=""><p class="ar" lang="ar" dir="rtl">أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ</p><p>Does he not know that Allah sees?</p><cite>Qur'an 96:14</cite></blockquote><div class="links"><h4>Clean places to read example and example</h4><div class="ln"><strong>Example site</strong><span>Official new chapters, free</span></div><div class="ln"><strong>Example site</strong><span>Official English releases</span></div><div class="ln"><strong>EXAMPLE</strong><span>Official webexample; stay in the all-ages genres</span></div><h4>Something better for the next ten minutes</h4><div class="ln"><strong>Quran.com</strong><span>Read or listen to a few ayat</span></div><div class="ln"><strong>Yaqeen Institute</strong><span>Articles and talks</span></div><div class="ln"><strong>Sunnah.com</strong><span>Hadith collections</span></div></div></div><i class="thumb"></i></div></div></div></li>
+<li><div class="say"><h2>A private window gets a question first.</h2><p>You can close it at once. To go on, you wait 10 seconds.</p></div><div class="pic p5"><div class="priv"><div class="pw" role="img" aria-label="A new private browser window"><div class="fr dark"><div class="strip"><span class="tab"><svg class="i " aria-hidden="true"><use href="#globe"/></svg><b>New private tab</b><svg class="i " aria-hidden="true"><use href="#x"/></svg></span><svg class="i " aria-hidden="true"><use href="#plus"/></svg><span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="bar"><svg class="i " aria-hidden="true"><use href="#back"/></svg><svg class="i dim" aria-hidden="true"><use href="#fwd"/></svg><svg class="i " aria-hidden="true"><use href="#reload"/></svg><span class="addr"><svg class="i " aria-hidden="true"><use href="#find"/></svg><span>Search or type an address</span></span><svg class="i more" aria-hidden="true"><use href="#dots"/></svg></div><div class="pg"><div class="np0"><h3>You opened a private window</h3><p>This browser won’t keep the pages you open here in its history.</p></div></div></div></div><div class="ask" role="img" aria-label="Haya Guard covers the private window with a question: What is your intention for this private window? The buttons are Close the window, and Continue, which can be pressed after 10 seconds"><img src="assets/logo.svg" width="48" height="48" alt=""><blockquote class=""><p>The Prophet (ﷺ) said: "Every son of Adam sins, and the best of the sinners are the repentant."</p><cite>Jami` at-Tirmidhi 2499 (graded Hasan by al-Albani)</cite></blockquote><h3>What is your intention for this private window?</h3><p class="mu">Take a moment before you go on. Your answer stays with you.</p><div class="bs"><span class="b pri">Close the window</span><span class="b go off">Continue (10)</span></div></div></div></div></li>
+<li><div class="say"><h2>Taking&nbsp;it off takes five minutes.</h2><p>It stays on until the end. Close the window, and nothing changes.</p></div><div class="pic p6"><div class="win w1" role="img" aria-label="Haya Guard asks: Are you doing this with a good intention? The buttons are No, keep Haya Guard, and Yes, I have a good intention"><div class="tt"><img src="assets/logo.svg" width="48" height="48" alt="">Haya Guard<span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="ask"><img src="assets/logo.svg" width="48" height="48" alt=""><blockquote class="lng"><p class="ar" lang="ar" dir="rtl">قُلْ يَٰعِبَادِىَ ٱلَّذِينَ أَسْرَفُوا۟ عَلَىٰٓ أَنفُسِهِمْ لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ ۚ إِنَّ ٱللَّهَ يَغْفِرُ ٱلذُّنُوبَ جَمِيعًا ۚ إِنَّهُۥ هُوَ ٱلْغَفُورُ ٱلرَّحِيمُ</p><p>Say, "O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful."</p><cite>Qur'an 39:53</cite></blockquote><blockquote class="sh"><p>The Prophet (ﷺ) said: "Every son of Adam sins, and the best of the sinners are the repentant."</p><cite>Jami` at-Tirmidhi 2499 (graded Hasan by al-Albani)</cite></blockquote><h3>Are you doing this with a good intention?</h3><p class="mu">Removing Haya Guard ends all protection and puts this PC back as it was before.</p><div class="bs"><span class="b pri">No, keep Haya Guard</span><span class="b yes">Yes, I have a good intention</span></div></div></div><div class="win w2" role="img" aria-label="Then it says: Take five minutes. You stay protected until you confirm. The clock shows 4:59, above the button Keep Haya Guard"><div class="tt"><img src="assets/logo.svg" width="48" height="48" alt="">Haya Guard<span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="ask"><img src="assets/logo.svg" width="48" height="48" alt=""><h3>Take five minutes</h3><p class="mu">Step away for a moment. You stay protected until you confirm. Closing this window cancels.</p><div class="clock">4:59</div><div class="bs"><span class="b pri">Keep Haya Guard</span></div></div></div></div></li>
+</ol>
+<div class="rip" aria-hidden="true"><i></i></div><svg class="ptr" aria-hidden="true"><use href="#arrow"/></svg>
+<a class="past" href="#works">Skip the demo</a>
+</div></section>
+
+<section class="sect looks" data-ground="olive"><h2>A good site blocked by mistake can be opened again.</h2><p>Haya Guard checks it first. You can also block any site you want to stay away from.</p><div class="win " role="img" aria-label="Haya Guard’s Sites page. Block something else: you added 3 sites and 1 word. Blocked by mistake? townlibrary.example was checked. Opened. It can take a minute to work."><div class="tt"><img src="assets/logo.svg" width="48" height="48" alt="">Haya Guard<span class="caps"><svg class="i " aria-hidden="true"><use href="#min"/></svg><svg class="i " aria-hidden="true"><use href="#max"/></svg><svg class="i " aria-hidden="true"><use href="#x"/></svg></span></div><div class="app"><div class="nav"><span>Home</span><b>Sites</b><span>Reminders</span><span>Alternatives</span><span>Settings</span></div><div class="main"><h3>Sites</h3><p class="mu">Adult sites are already blocked. You can block anything else you want to stay away from.</p><h4>Block something else</h4><div class="fd"><span class="f mu">A site or a word, for example game.com</span><span class="b pri dis">Block</span></div><small class="mu">You added 3 sites and 1 word.</small><h4>Blocked by mistake?</h4><p class="mu">Enter the site or word. Haya Guard checks it first. Adult sites always stay blocked.</p><div class="fd"><span class="f">townlibrary.example</span><span class="b">Check and open</span></div><p class="ok">Opened. It can take a minute to work.</p></div></div></div></section>
+
+<section class="sect works" id="works" data-ground="white"><h2>Will it work for me?</h2><dl><dt>Windows</dt><dd>10 or 11, 64-bit, version 2004 or later. Installing needs an administrator.</dd><dt>Browsers</dt><dd>Tested in Chrome and Brave. Edge, Firefox, Vivaldi and Chromium get the same settings but haven’t been tested yet.</dd><dt>Phones</dt><dd>Not covered. It protects this PC only.</dd><dt>Pictures</dt><dd>It can’t see them. It reads addresses and page titles.</dd><dt>A real lock</dt><dd>An administrator can undo it. Use a standard account, and let someone you trust hold the administrator password.</dd></dl></section>
+
+<section class="sect inst" id="install" data-ground="oil"><h2>Install Haya Guard</h2>
+<div class="get"><a class="btn" href="https://github.com/MrErrorSan/haya-guard/releases/latest">Download for Windows</a><p>About 10 MB. Free and <a href="https://github.com/MrErrorSan/haya-guard">open source</a>, under the GPL.</p><p>Open the setup and accept the administrator prompt. It backs up your settings and turns every check on.</p></div>
+<figure class="warn"><figcaption>The setup isn’t code-signed yet, so Windows warns you. Click <b>More info</b>, then <b>Run anyway</b>.</figcaption>
+<div class="dlgs"><div class="dlg" role="img" aria-label="Windows’ warning, with the words More info marked"><strong>Windows protected your PC</strong><span>Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</span><span><u class="mk">More info<svg><use href="#arrow"/></svg></u></span><div class="r"><span>Don’t run</span></div></div>
+<div class="dlg" role="img" aria-label="The same warning after that click, with the button Run anyway marked"><strong>Windows protected your PC</strong><span>Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</span><span>App: Haya-Guard-Setup.exe<br>Publisher: Unknown publisher</span><div class="r"><span class="mk">Run anyway<svg><use href="#arrow"/></svg></span><span>Don’t run</span></div></div></div></figure></section>
+
+<section class="sect ask4" data-ground="deep"><h2>Questions</h2>
+<details><summary>Does it record what I visit?</summary><p>No. Sites and searches are never logged, and the blocked site is never named on screen. Site names are looked up through a family DNS filter: Cloudflare’s, with two others to fall back on.</p></details>
+<details><summary>Can I use it on my child’s PC?</summary><p>Yes. Give your child a standard Windows account, and set a guardian code in the app. Haya Guard asks for the code before anyone turns protection off or removes it.</p></details>
+<details><summary>What if a setting gets changed?</summary><p>Haya Guard checks its settings every 10 seconds and puts them back.</p></details>
+<details><summary>What if I use a VPN?</summary><p>Known VPN apps are closed while Haya Guard is on, except Tailscale.</p></details>
+<details><summary>How do I remove it?</summary><p>From Windows Settings. It asks for your intention, waits five minutes, then puts the PC back as it was.</p></details></section>
+</main>
+<footer><p><a href="https://github.com/MrErrorSan/haya-guard">Source on GitHub</a>. Not affiliated with Microsoft; Windows is a trademark of Microsoft.</p><p>Qur’an translation: Saheeh International, via alquran.cloud. Fonts: Commissioner and Amiri Quran, SIL Open Font License.</p></footer>
+<script>
+(()=>{
+const root=document.documentElement,q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
+if(!root.classList.contains('move'))return;
+const story=q('.story'),stage=q('.stage'),hello=q('.hello'),home=q('.p0'),bl=q('.p0 .bl'),pg=q('.p0 .pg'),thumb=q('.p0 .thumb'),menu=q('.menu'),p1=q('.p1'),p2=q('.p2'),p5=q('.p5'),p6=q('.p6'),steps=qa('.steps>li'),ptr=q('.ptr'),rip=q('.rip');
+const part=x=>Math.max(0,Math.min(1,x)),ease=(a,b,x)=>{const t=part((x-a)/(b-a));return t*t*(3-2*t)},mix=(a,b,c)=>a+(b-a)*c;
+// The story in seconds. The page's scroll says how far it may play.
+const T={slide:[.02,.62],page:[.2,.42],link:1.5,load:1.9,ours:2.5,links:3.2,dots:4.25,menu:4.33,item:4.72,priv:4.82,ask:5.4,close:6.15,app:6.27,gone:6.52,yes:7.5,wait:7.64};
+// Where each part of the scroll comes to rest: the hero, the 6 steps, and the clock at the end of the last one.
+const REST=[0,.95,2.4,3.1,3.75,6,6.95,8.2],END=REST.at(-1),N=REST.length-1;
+// Once one of these has begun, it finishes: no window stops halfway.
+const MOVES=[[.02,.66],[1,2.05],[2.44,2.9],[3.12,3.72],[3.8,5.95],[6.05,6.7],[7,8.15]];
+const wide=()=>innerWidth>900;
+let G={},t=0,goal=0,last=0,wait=null,rung=0,asked=0,left=0;
+// Sizes are read once, and again after a resize.
+function measure(){
+  const s=home.style.transform,b=bl.style.transform;home.style.transform=p1.style.transform='none';bl.style.transform='none';
+  const S=stage.getBoundingClientRect(),at=(e,x,y)=>{const r=e.getBoundingClientRect();return[r.left-S.left+r.width*x,r.top-S.top+r.height*y]};
+  const off=e=>{let x=0,y=0;for(const a of [p5,p6])a.style.cssText='transition:none;transform:none';const r=at(...e);for(const a of [p5,p6])a.style.cssText='';return r};
+  const top=bl.getBoundingClientRect().top,h=q('.links h4',bl).getBoundingClientRect().top;
+  G.scroll=Math.min(h-top-26,bl.offsetHeight-pg.clientHeight);G.thumb=pg.clientHeight*.48-12;
+  G.hx=wide()?innerWidth*.505-(home.offsetLeft):0;G.hy=wide()?S.height*.05:hello.offsetHeight+26-home.offsetTop;
+  G.link=at(q('.hit strong'),wide()?.5:.45,.6);G.example=at(q('.ln',bl),wide()?.36:.5,.5);G.example[1]-=G.scroll;
+  G.dots=at(q('.p0 .more'),.5,.5);G.item=at(q('.np'),.4,.55);
+  G.shut=off([q('.p5 .pri'),.62,.6]);G.yes=off([q('.p6 .yes'),.6,.6]);G.keep=off([q('.p6 .w2 .pri'),.6,.62]);
+  G.idle=[G.yes[0]+(wide()?S.width*.13:S.width*.22),G.yes[1]+(wide()?-S.height*.02:S.height*.035)];G.low=[G.shut[0]+S.width*.12,G.shut[1]+S.height*.08];G.w=S.width;G.h=S.height;home.style.transform=p1.style.transform=s;bl.style.transform=b;
+}
+const show=(e,v)=>{e.style.visibility=v?'visible':'hidden'};
+function draw(t){
+  const z=ease(...T.slide,t),tr=`translate(${G.hx*(1-z)}px,${G.hy*(1-z)}px)`,o=ease(...T.page,t);
+  home.style.transform=tr;p1.style.transform=tr;p1.style.opacity=o;show(p1,o>0&&t<T.load);show(p2,t>=T.load&&t<T.ours);
+  const h=1-ease(.02,.2,t);hello.style.opacity=h;show(hello,h>0);
+  root.dataset.s=t>.24&&t<T.ours?'deep':'oil';root.classList.toggle('telling',t>.5);
+  const r=t>=T.links?1:0;bl.style.transform=`translateY(${-G.scroll*r}px)`;thumb.style.transform=`translateY(${G.thumb*r}px)`;
+  p1.classList.toggle('over',t>1.4);home.classList.toggle('over4',t>3.6&&t<4);show(home,t<T.ask);
+  menu.classList.toggle('show',t>=T.menu&&t<T.priv);menu.classList.toggle('at',t>4.6);
+  const v5=t>=T.priv&&t<T.gone,v6=t>=T.app;show(p5,v5);p5.classList.toggle('up',v5);p5.classList.toggle('q',t>=T.ask);show(p6,v6);p6.classList.toggle('up',v6);p6.classList.toggle('then',t>=T.wait);
+  const n=t<.4?-1:t<1?0:t<2.44?1:t<3.15?2:t<3.8?3:t<T.app?4:5;steps.forEach((s,i)=>s.classList.toggle('on',i===n));
+  // The pointer goes to each control before anything happens. It leaves while a reminder appears, and comes back below it.
+  const legs=[[1,1.42,[G.link[0]+G.w*.12,G.link[1]+G.h*.2],G.link],[3.28,3.62,[G.example[0]+G.w*.1,G.example[1]+G.h*.22],G.example],[3.84,4.18,G.example,G.dots],[4.4,4.64,G.dots,G.item],[5.44,5.8,G.low,G.shut],[6.56,6.6,G.idle,G.idle],[7.02,7.4,G.idle,G.yes],[7.76,8.06,G.yes,G.keep]];
+  const seen=[[1.02,T.ours],[3.28,4.95],[5.5,T.app],[6.62,99]].some(([a,b])=>t>a&&t<b);
+  const leg=legs.findLast(l=>t>=l[0])||legs[0],m=ease(leg[0],leg[1],t),x=mix(leg[2][0],leg[3][0],m),y=mix(leg[2][1],leg[3][1],m);
+  const hits=[[T.link,G.link],[T.dots,G.dots],[T.item,G.item],[T.close,G.shut],[T.yes,G.yes]],press=hits.some(([a])=>t>a-.03&&t<a+.1);
+  ptr.style.opacity=seen?1:0;ptr.style.visibility=seen?'visible':'hidden';ptr.style.transform=`translate(${x}px,${y}px) scale(${press?.84:1})`;
+  show(rip,(t>=T.link&&t<T.ours)||(t>=T.dots&&t<T.ask)||(t>=T.close&&t<T.app)||t>=T.yes);
+  const ring=hits.filter(([a])=>t>=a).length;
+  if(ring!==rung){rip.classList.remove('go');if(ring===rung+1&&t<hits[ring-1][0]+.3){const c=hits[ring-1][1];rip.style.transform=`translate(${c[0]}px,${c[1]}px)`;rip.offsetWidth;rip.classList.add('go')}rung=ring}
+  if((t>=T.ask)!==!!asked)asked=t>=T.ask?Date.now():0;if((t>=T.wait)!==!!left)left=t>=T.wait?Date.now():0;tick();ground();
+}
+// Both waits run in real time, as they do in the app.
+function tick(){
+  const a=asked?Math.max(0,10-Math.floor((Date.now()-asked)/1000)):10,b=left?Math.max(0,299-Math.floor((Date.now()-left)/1000)):299;
+  const go=q('.p5 .go'),c=q('.p6 .clock'),s=a?`Continue (${a})`:'Continue',k=`${Math.floor(b/60)}:${String(b%60).padStart(2,'0')}`;
+  if(go.textContent!==s){go.textContent=s;go.classList.toggle('off',a>0)}if(c.textContent!==k)c.textContent=k;
+}
+setInterval(tick,250);
+// The picture belongs to the scroll position. Each part gets an equal share of the scroll and rests for the last quarter.
+function follow(){
+  const x=part(scrollY/(story.offsetHeight-stage.offsetHeight))*N,i=Math.min(N-1,Math.floor(x));
+  if(x<.05)goal=0;else{const v=mix(REST[i],REST[i+1],part((x-i)/.75));goal=MOVES.find(([a,b])=>v>a&&v<b)?.[1]??v}
+  // Someone who scrolls faster than the pictures play, or goes back up, gets that part's finished picture at once.
+  const cut=x>=N?END:x<.05?0:Math.min(REST[i+1],Math.max(REST[i],t));
+  if(cut!==t){t=cut;stage.classList.add('cut');draw(t);requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('cut')))}
+  goal=Math.max(goal,MOVES.find(([a,b])=>t>a&&t<b)?.[1]??0);if(t<goal)soon();
+}
+function tell(now){
+  wait=null;const dt=Math.min(.05,(now-last)/1000||0);last=now;if(t>=goal)return;
+  t=Math.min(goal,t+dt*Math.min(2.4,Math.max(1,(goal-t)*1.3)));draw(t);if(t<goal)soon();
+}
+function soon(){if(wait===null){last=performance.now();wait=requestAnimationFrame(tell)}}
+// The header takes the colour of the section under it.
+const grounds=qa("[data-ground]");
+function ground(){let g=root.dataset.s||'oil';for(const s of grounds){const r=s.getBoundingClientRect();if(r.height&&r.top<=72)g=s.dataset.ground}if(root.dataset.g!==g)root.dataset.g=g}
+addEventListener('scroll',()=>{follow();ground()},{passive:true});
+addEventListener('resize',()=>{measure();draw(t);follow()});
+measure();draw(0);follow();document.fonts.ready.then(()=>{measure();draw(t)});
+})();
+</script>
+</body>
+</html>

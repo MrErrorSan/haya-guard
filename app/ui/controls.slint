@@ -1,46 +1,56 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Words } from "text.slint";
 
 export struct Quote { arabic: string, english: string, source: string }
 
 export component Line inherits Text {
     color: Theme.text;
-    font-size: 15px;
+    font-size: 14px;
     wrap: word-wrap;
 }
 
 export component Muted inherits Line { color: Theme.muted; }
 
 export component Heading inherits Line {
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 600;
 }
 
-export component Section inherits VerticalLayout {
-    in property <string> text;
-    padding-top: 28px;
-    padding-bottom: 4px;
-    Line { text: root.text; font-size: 16px; font-weight: 600; }
-}
-
-// Where the keyboard focus is, so that the page can scroll to it.
-global Focus {
+// Where the keyboard focus is, so that the page can scroll to it, and whether to show it: only for people who use the keyboard.
+export global Focus {
+    in-out property <bool> shown;
+    in-out property <length> x;
     in-out property <length> y;
     in-out property <int> moves;
-    public function at(y: length) { self.y = y; self.moves += 1; }
+    public function at(x: length, y: length) { self.x = x; self.y = y; self.moves += 1; }
+    public function gained(reason: FocusReason) {
+        if reason == FocusReason.tab-navigation { self.shown = true; }
+        if reason == FocusReason.pointer-click { self.shown = false; }
+    }
 }
 
-component Ring inherits Rectangle {
-    init => { Focus.at(self.absolute-position.y); }
+export component Ring inherits Rectangle {
+    in property <color> ink: Theme.accent;
+    init => { Focus.at(self.absolute-position.x, self.absolute-position.y); }
     border-width: 2px;
-    border-color: Theme.accent;
+    border-color: root.ink;
+}
+
+// Space and Enter press whatever has the focus.
+component Keys inherits FocusScope {
+    callback pressed;
+    x: 0;
+    width: 0;
+    key-pressed(e) => {
+        if (e.text == Key.Space || e.text == Key.Return) { root.pressed(); return accept; }
+        reject
+    }
+    focus-gained(reason) => { Focus.gained(reason); }
 }
 
 export component Btn inherits Rectangle {
     in property <string> text;
     in property <bool> primary;
-    in property <bool> danger;
     in property <bool> enabled: true;
     callback clicked;
     forward-focus: fs;
@@ -49,11 +59,8 @@ export component Btn inherits Rectangle {
     preferred-width: self.min-width;
     horizontal-stretch: 0;
     vertical-stretch: 0;
-    border-radius: 6px;
-    border-width: root.primary ? 0px : 1px;
-    border-color: Theme.border;
-    background: root.primary ? Theme.accent : Theme.surface;
-    opacity: root.enabled ? (ta.pressed ? 0.8 : ta.has-hover ? 0.92 : 1) : 0.55;
+    border-radius: 4px;
+    background: root.primary && root.enabled ? (ta.has-hover ? Theme.accent-hover : Theme.accent) : ta.has-hover ? Theme.press : Theme.control;
     accessible-role: button;
     accessible-label: root.text;
     accessible-enabled: root.enabled;
@@ -62,24 +69,34 @@ export component Btn inherits Rectangle {
         width: parent.width;
         height: parent.height;
         text: root.text;
-        font-size: 15px;
-        font-weight: root.primary ? 600 : 400;
-        color: root.primary ? Theme.on-accent : root.danger ? Theme.danger : Theme.text;
+        font-size: 14px;
+        font-weight: root.primary && root.enabled ? 600 : 400;
+        // A countdown is there to be read, so a button that waits is quiet but not faded
+        color: !root.enabled ? Theme.muted : root.primary ? Theme.on-accent : Theme.text;
         horizontal-alignment: center;
         vertical-alignment: center;
         accessible-role: none;
     }
-    ta := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
-    fs := FocusScope {
-        x: 0;
-        width: 0;
-        enabled: root.enabled;
-        key-pressed(e) => {
-            if (e.text == Key.Space || e.text == Key.Return) { root.clicked(); return accept; }
-            reject
-        }
-    }
-    if fs.has-focus: Ring { x: -3px; y: -3px; width: root.width + 6px; height: root.height + 6px; border-radius: root.border-radius + 3px; }
+    ta := TouchArea { enabled: root.enabled; clicked => { Focus.shown = false; root.clicked(); } }
+    fs := Keys { enabled: root.enabled; pressed => { root.clicked(); } }
+    if fs.has-focus && Focus.shown: Ring { x: -4px; y: -4px; width: root.width + 8px; height: root.height + 8px; border-radius: 8px; }
+}
+
+// Words that can be pressed, inside a sentence
+export component TextBtn inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+    forward-focus: fs;
+    width: label.preferred-width;
+    height: 20px;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    label := Text { text: root.text; font-size: 14px; color: Theme.text; height: parent.height; vertical-alignment: center; accessible-role: none; }
+    Rectangle { y: parent.height - 1px; height: ta.has-hover ? 2px : 1px; background: Theme.text; }
+    ta := TouchArea { y: -6px; height: parent.height + 12px; mouse-cursor: pointer; clicked => { Focus.shown = false; root.clicked(); } }
+    fs := Keys { pressed => { root.clicked(); } }
+    if fs.has-focus && Focus.shown: Ring { x: -4px; y: -3px; width: root.width + 8px; height: root.height + 6px; border-radius: 4px; }
 }
 
 export component Switch inherits Rectangle {
@@ -88,40 +105,33 @@ export component Switch inherits Rectangle {
     // The owner decides whether `checked` really changes
     callback clicked;
     forward-focus: fs;
-    width: 44px;
-    height: 24px;
-    border-radius: 12px;
+    width: 40px;
+    height: 20px;
+    border-radius: 10px;
     border-width: 1px;
-    border-color: root.checked ? Theme.accent : Theme.muted;
-    background: root.checked ? Theme.accent : Theme.surface;
+    border-color: root.checked ? Theme.accent : Theme.edge;
+    background: root.checked ? Theme.accent : transparent;
     accessible-role: switch;
     accessible-label: root.label;
     accessible-checkable: true;
     accessible-checked: root.checked;
     accessible-action-default => { root.clicked(); }
     Rectangle {
-        x: root.checked ? 23px : 4px;
+        x: root.checked ? 24px : 4px;
         y: 4px;
-        width: 16px;
-        height: 16px;
-        border-radius: 8px;
-        background: root.checked ? Theme.on-accent : Theme.muted;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        background: root.checked ? Theme.on-accent : Theme.edge;
         animate x { duration: Theme.animate ? 120ms : 0ms; easing: ease-out; }
     }
-    TouchArea { clicked => { root.clicked(); } }
-    fs := FocusScope {
-        x: 0;
-        width: 0;
-        key-pressed(e) => {
-            if (e.text == Key.Space || e.text == Key.Return) { root.clicked(); return accept; }
-            reject
-        }
-    }
-    if fs.has-focus: Ring { x: -3px; y: -3px; width: root.width + 6px; height: root.height + 6px; border-radius: root.border-radius + 3px; }
+    TouchArea { y: -8px; height: parent.height + 16px; clicked => { Focus.shown = false; root.clicked(); } }
+    fs := Keys { pressed => { root.clicked(); } }
+    if fs.has-focus && Focus.shown: Ring { x: -4px; y: -4px; width: root.width + 8px; height: root.height + 8px; border-radius: 14px; }
 }
 
 export component Field inherits Rectangle {
-    in property <string> placeholder;
+    in property <string> label;
     in property <bool> secret;
     in-out property <string> text <=> ti.text;
     callback accepted;
@@ -130,17 +140,17 @@ export component Field inherits Rectangle {
     min-width: 120px;
     horizontal-stretch: 1;
     vertical-stretch: 0;
-    border-radius: 6px;
+    border-radius: 4px;
     border-width: ti.has-focus ? 2px : 1px;
-    border-color: ti.has-focus ? Theme.accent : Theme.border;
-    background: Theme.surface;
+    border-color: ti.has-focus ? Theme.accent : Theme.edge;
+    background: Theme.field;
     clip: true;
     TouchArea { mouse-cursor: MouseCursor.text; clicked => { ti.focus(); } }
     ti := TextInput {
         x: 12px;
         width: parent.width - 24px;
         height: parent.height;
-        font-size: 15px;
+        font-size: 14px;
         color: Theme.text;
         vertical-alignment: center;
         single-line: true;
@@ -148,38 +158,67 @@ export component Field inherits Rectangle {
         selection-background-color: Theme.accent;
         selection-foreground-color: Theme.on-accent;
         accessible-role: text-input;
-        accessible-label: root.placeholder;
+        accessible-label: root.label;
         accessible-value: root.secret ? "" : self.text;
         accessible-action-set-value(v) => { self.text = v; }
         accepted => { root.accepted(); }
-        changed has-focus => { if self.has-focus { Focus.at(root.absolute-position.y); } }
+        changed has-focus => { if self.has-focus { Focus.at(root.absolute-position.x, root.absolute-position.y); } }
     }
-    if ti.text == "": Text {
-        x: 12px;
-        width: parent.width - 24px;
-        height: parent.height;
-        text: root.placeholder;
-        font-size: 15px;
-        color: Theme.muted;
-        vertical-alignment: center;
-        overflow: elide;
-        accessible-role: none;
+}
+
+// What happened, or an example until something has. It stands right under the control it belongs to.
+export component Note inherits Line {
+    in property <string> help;
+    in property <string> result;
+    in property <bool> bad;
+    text: root.result != "" ? root.result : root.help;
+    color: root.result == "" ? Theme.muted : root.bad ? Theme.bad : Theme.text;
+    font-weight: root.result != "" && !root.bad ? 600 : 400;
+    accessible-role: text;
+    accessible-label: self.text;
+}
+
+// A label, a field with its button, and the result.
+export component Form inherits VerticalLayout {
+    in property <string> label;
+    in property <string> help;
+    in property <string> result;
+    in property <bool> bad;
+    in property <string> button;
+    in property <bool> primary;
+    in property <bool> secret;
+    in property <bool> ready: true;
+    in-out property <string> text <=> field.text;
+    property <bool> can: root.ready && root.text != "";
+    callback go;
+    spacing: 6px;
+    Line { text: root.label; accessible-role: none; }
+    HorizontalLayout {
+        spacing: 8px;
+        field := Field { label: root.label; secret: root.secret; accepted => { if root.can { root.go(); } } }
+        Btn { primary: root.primary; text: root.button; enabled: root.can; clicked => { root.go(); } }
     }
+    Note { help: root.help; result: root.result; bad: root.bad; }
 }
 
 // A row with a title, a detail line and something at the end.
 export component Item inherits VerticalLayout {
     in property <string> title;
     in property <string> detail;
+    in property <string> result;
+    in property <bool> bad;
+    in property <bool> last;
+    in property <bool> first;
     HorizontalLayout {
-        padding-top: 11px;
-        padding-bottom: 11px;
-        spacing: 16px;
+        padding-top: root.first ? 0px : 12px;
+        padding-bottom: root.last ? 0px : 12px;
+        spacing: 24px;
         VerticalLayout {
             horizontal-stretch: 1;
             alignment: center;
+            spacing: 2px;
             Line { text: root.title; }
-            if root.detail != "": Muted { text: root.detail; font-size: 13px; }
+            if root.detail != "" || root.result != "": Note { font-size: 12px; help: root.detail; result: root.result; bad: root.bad; }
         }
         VerticalLayout {
             horizontal-stretch: 0;
@@ -187,64 +226,59 @@ export component Item inherits VerticalLayout {
             @children
         }
     }
-    Rectangle { height: 1px; background: Theme.border; }
+    if !root.last: Rectangle { height: 1px; background: Theme.line; }
 }
 
-export component Label inherits Text {
-    color: Theme.ok;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-// Arabic always uses the bundled font: with one that lacks Arabic, the first letters are cut off.
-export component QuoteText inherits VerticalLayout {
-    in property <Quote> quote;
-    in property <bool> centered;
-    spacing: 6px;
-    if root.quote.arabic != "": Text {
-        // The renderer cuts letters at the edge of a text's box, and Quran marks reach past the line height.
-        // This unseen copy sets the size; the visible one gets a taller box. It must be a text directly in the layout:
-        // inside a Rectangle only its first line counts, and what follows is drawn over it.
-        text: root.quote.arabic;
-        font-family: "Amiri Quran";
-        font-size: root.quote.arabic.character-count > 260 ? 21px : 27px;
-        color: transparent;
-        wrap: word-wrap;
-        accessible-role: none;
-        Text {
-            x: 0;
-            y: -10px;
-            width: parent.width;
-            height: parent.height + 20px;
-            text: root.quote.arabic;
-            font-family: "Amiri Quran";
-            font-size: parent.font-size;
-            color: Theme.text;
-            wrap: word-wrap;
-            horizontal-alignment: center;
-            vertical-alignment: center;
+// What it is on the left, what you do on the right. In a narrow window, one above the other.
+export component Part inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+    in property <bool> narrow;
+    in property <bool> first;
+    if !root.first: Rectangle { height: 1px; background: Theme.line; }
+    HorizontalLayout {
+        padding-top: root.narrow ? 14px : 24px;
+        padding-bottom: root.narrow ? 14px : 24px;
+        spacing: root.narrow ? 0px : 40px;
+        if !root.narrow: VerticalLayout {
+            width: 240px;
+            alignment: start;
+            spacing: 4px;
+            Line { text: root.title; font-weight: 600; }
+            if root.detail != "": Muted { text: root.detail; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+            if root.narrow: VerticalLayout {
+                padding-bottom: 10px;
+                spacing: 2px;
+                Line { text: root.title; font-weight: 600; }
+                if root.detail != "": Muted { text: root.detail; }
+            }
+            @children
         }
     }
-    Line { text: root.quote.english; horizontal-alignment: root.centered ? center : left; }
-    Muted { text: root.quote.source; font-size: 13px; horizontal-alignment: root.centered ? center : left; }
 }
 
 export component Page inherits ScrollView {
-    in property <length> pad: 28px;
-    in property <bool> centered;
+    in property <length> pad: 40px;
+    in property <length> pad-top: 14px;
     // Where the content really ends. A layout's own preferred height doesn't count wrapped lines.
     property <length> used: end.y + root.pad;
     content-width: self.visible-width;
     content-height: max(self.visible-height, root.used);
     property <int> focus-moves: Focus.moves;
     changed focus-moves => {
-        if Focus.y < root.absolute-position.y + 8px || Focus.y > root.absolute-position.y + root.visible-height - 60px {
+        if Focus.x >= root.absolute-position.x && Focus.x <= root.absolute-position.x + root.width && root.visible
+            && (Focus.y < root.absolute-position.y + 8px || Focus.y > root.absolute-position.y + root.visible-height - 60px) {
             root.content-y = clamp(root.content-y - (Focus.y - root.absolute-position.y - root.visible-height / 2), root.visible-height - root.content-height, 0px);
         }
     }
     Rectangle {
-        y: root.centered ? max(0px, (root.visible-height - root.used) / 2) : 0px;
-        width: root.visible-width;
+        x: max(0px, (root.visible-width - self.width) / 2);
+        y: 0;
+        width: min(root.visible-width, 1080px);
         height: root.used;
         VerticalLayout {
             y: 0;
@@ -252,17 +286,9 @@ export component Page inherits ScrollView {
             height: 20000px;
             alignment: start;
             padding: root.pad;
+            padding-top: root.pad-top;
             @children
             end := Rectangle { height: 0px; }
         }
     }
-}
-
-// A result under a form: what happened, in one sentence.
-export component Note inherits Line {
-    in property <bool> bad;
-    color: root.bad ? Theme.danger : Theme.ok;
-    font-size: 14px;
-    accessible-role: text;
-    accessible-label: self.text;
 }

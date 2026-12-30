@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Haya Guard window, direction A</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.body{position:absolute;inset:0;display:flex}
+nav{flex:none;width:200px;padding:12px 8px;background:var(--side);display:flex;flex-direction:column;gap:4px}
+.narrow nav{width:148px}
+.win nav button{position:relative;min-height:40px;padding:10px 12px 10px 16px;border-radius:4px;color:var(--muted)}
+.win nav button:hover{background:var(--control)}
+.win nav [aria-selected=true]{background:var(--control);color:var(--text);font-weight:600}
+nav [aria-selected=true]::before{content:"";position:absolute;left:0;top:12px;width:3px;height:16px;border-radius:2px;background:var(--accent)}
+nav small{display:block;font-weight:400;font-size:12px;line-height:16px;color:var(--warn)}
+.cap{background:linear-gradient(90deg,var(--side) 200px,var(--ground) 0)}.narrow .cap{background:linear-gradient(90deg,var(--side) 148px,var(--ground) 0)}.full .cap{background:none}
+main{flex:1;min-width:0;padding:20px 40px 40px;display:flex;flex-direction:column}
+main>*{flex-shrink:0}
+.narrow main{padding:12px 24px 24px}
+.top{display:flex;align-items:center;gap:24px}.top>div{flex:1;min-width:0}.top .m{margin-top:4px}
+h2{font-weight:600;margin-top:32px}.narrow h2{margin-top:24px}
+.sec{border-top:1px solid var(--line);margin-top:28px;padding-top:24px}.sec h2{margin:0 0 12px}
+/* Home: the mark itself shows the state. The leaf lies over the olive when everything is on, and lifts while something needs repair. */
+.mark{flex:none;width:72px;height:72px;overflow:visible}
+.mark .leaf{transform-origin:15.5px 8.3px;transition:transform .65s cubic-bezier(.4,0,.2,1)}
+.mark.up .leaf{transform:rotate(-24deg)}.mark.half .leaf{transform:rotate(-12deg)}
+.narrow .mark{width:56px;height:56px}
+.rem{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:20px 0 36px}.narrow .rem{padding:12px 0}
+.checks{margin-top:16px;border-top:1px solid var(--line)}.checks .row{min-height:44px;padding:6px 0}.checks .on{font-size:14px}
+.checks b{font-weight:400;display:inline-block;width:132px}
+.narrow .checks b{display:block}
+/* Reminders: names in a list, one open at a time */
+.acc{border-bottom:1px solid var(--line)}.acc>div:first-child{display:flex;align-items:center;gap:16px}
+.acc .rf{flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acc.is .rf{max-width:none}.acc .ex{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.narrow .acc .rf{max-width:150px}
+.win .acc .open{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:12px}
+.acc svg{width:12px;height:12px;fill:none;stroke:var(--muted);stroke-width:1.5}.acc.is svg{transform:rotate(90deg)}
+.acc.is .open{font-weight:600}.acc .quote{padding:4px 48px 24px}.narrow .acc .quote{padding:0 0 20px}.acc .quote .ref{display:none}
+.acc .help{padding:0 0 12px;text-align:right}
+.fx{display:grid;gap:6px;padding:16px 0 20px}.fx input{margin-bottom:10px}
+.fx.two{grid-template-columns:1fr 1fr auto;gap:0 12px;align-items:end;padding-bottom:0}.fx.two input{margin:6px 0 0}.fx.two .help{grid-column:1/-1;margin-top:6px;color:var(--muted)}.fx.two .help.good{color:var(--text)}.fx.two .help.bad{color:var(--bad)}
+.narrow .fx.two{grid-template-columns:1fr auto}.narrow .fx.two div:first-child{grid-column:1/-1;margin-bottom:10px}
+.pairs{margin-top:4px}.pairs .row{align-items:baseline;min-height:44px}.pairs .row>div:first-child{flex:0 0 260px}.pairs .row p{flex:1}
+.narrow .pairs .row{display:block}
+.inrow{font-size:14px;padding:8px 0}
+/* Asking: the reminder scrolls if it must, the question and its buttons never move */
+.asks{position:absolute;inset:0;display:flex;flex-direction:column}
+.asks .scroll{flex:1;min-height:0;display:flex;padding:16px 48px}.asks .quote{margin:auto}
+.foot{flex:none;text-align:center;padding:28px 32px 32px;background:var(--side);border-top:1px solid var(--line)}.narrow .foot{padding:16px 24px 20px}
+.foot .btn:not(.pri){background:var(--ground);box-shadow:inset 0 0 0 1px var(--line)}
+.foot .m{margin:6px auto 0;max-width:640px}.foot .acts{justify-content:center;margin-top:22px}.narrow .foot .acts{margin-top:14px}
+.foot .h1{font-size:20px;line-height:28px}
+.codef{width:260px;margin:16px auto 0;text-align:left}.codef input{margin-top:6px;width:100%;height:36px;padding:0 12px;font:inherit;color:inherit;background:var(--field);border:1px solid var(--edge);border-radius:4px}.codef .help{font-size:14px;min-height:20px;margin-top:4px}
+.codef+.acts{margin-top:8px}
+.foot .time{margin-top:8px}
+.sheet .asks .scroll{padding-top:40px}
+/* The page in the browser */
+.browser{display:flex;flex-direction:column}
+.tabs{flex:none;height:40px;background:var(--control);display:flex;align-items:end;padding-left:12px;font-size:12px}
+.tabs div{display:flex;align-items:center;gap:8px;height:32px;width:220px;padding:0 12px;border-radius:8px 8px 0 0;background:var(--ground)}.tabs img{width:16px;height:16px}
+.tabs i{flex:1}.tabs svg{width:46px;height:40px;fill:none;stroke:currentColor}
+.addr{flex:none;height:44px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line)}.addr svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.5}
+.addr span{flex:1;height:28px;border-radius:14px;background:var(--side);padding:4px 14px;font-size:13px;color:var(--muted)}
+.page{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;padding:48px 64px;align-items:start}
+.page .left{padding-top:24px;padding-bottom:32px}.page .left{text-align:center}
+.page h2{margin:28px 0 4px}.page h2:first-child{margin-top:0}
+.narrow .page{grid-template-columns:minmax(0,1fr) 232px;gap:28px;padding:20px 24px}.narrow .page .left{padding:0}.narrow .page .h1{font-size:20px;line-height:28px}.narrow .page h2{margin-top:16px}.narrow .page h2:first-child{margin-top:4px}.narrow .link{padding:8px 0}.narrow .page .left>div:nth-of-type(1){height:8px!important}
+.link{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.link b{font-weight:600;color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--edge)}
+.page .h1{margin-bottom:4px}
+</style></head><body>
+<div class="mockbar" data-name="Direction A" data-why="Keeps the sidebar (decision 4). The state is one sentence, the reminder gets the room, and the mark’s own leaf lies down when everything is on."></div>
+<div class="stage"></div>
+<script src="data.js"></script><script src="base.js"></script>
+<script>
+const MAIN=['home','sites','reminders','alternatives','settings'];
+let was='';const leafFor=()=>({one:'up',many:'up',checking:'half',repairing:'half',noanswer:'half'})[S.state]||'';
+const mark=()=>`<svg class="mark ${was}" data-to="${leafFor()}" viewBox="0 0 48 48" aria-hidden="true">${MARK[S.theme].map((p,i)=>`<path${i===1?' class="leaf"':''} fill="${p.fill}" d="${p.d}"/>`).join('')}</svg>`;
+function after(){const m=document.querySelector('.mark');if(!m)return;m.getBoundingClientRect();was=m.dataset.to;m.setAttribute('class','mark '+was)}
+const checkRows=(list)=>`<div class="checks">${list.map(i=>`<div class="row"><div><b>${CHECKS[i][0]}</b> <span class="m">${broken().includes(i)?WRONG[i]:CHECKS[i][1]}</span></div><span class="on ${broken().includes(i)?'warn':'m'}">${broken().includes(i)?(S.state==='repairing'?'Repairing…':'Needs repair'):'On'}</span></div>`).join('')}</div>`;
+const pages={
+home(){const [t,d]=W.home[S.state],b=broken(),open=S.state==='checks';
+ return `<div class="top">${mark()}<div><h1 class="h1" role="status">${t}</h1><p class="m">${d}</p></div>${b.length&&S.state!=='repairing'?btn('Repair now','repair',{pri:1}):S.state==='noanswer'?btn('Start it now','repair',{pri:1}):/protected|checks/.test(S.state)?btn(open?'Hide checks':'Show checks','checks'):''}</div>${open?checkRows([0,1,2,3,4]):b.length?checkRows(b):''}${S.noquote?'':`<div class="rem">${quote(quoteFor())}</div>`}`},
+sites(){return `<h1 class="h1">Sites</h1><p class="m" style="margin-top:4px">Adult sites are already blocked. You can block anything else you want to stay away from.</p><h2 style="margin-bottom:12px">Block something else</h2>${blockForm()}<p class="s m" style="margin-top:8px">${counts()}</p><div class="sec"><h2>Blocked by mistake?</h2>${openForm()}</div>`},
+reminders(){const own=S.state==='added'?[{ar:'',en:'Call home first.',ref:'My father',own:1}]:[],adding=S.state==='adding';
+ const item=(q,i)=>{const on=!S.off.includes(i),is=S.open===i;return `<div class="acc${is?' is':''}"><div><button type="button" class="open" data-do="read" data-i="${i}" aria-expanded="${is}"><svg viewBox="0 0 12 12"><path d="M4 1.5L8.5 6L4 10.5"/></svg><span class="rf">${esc(q.ref)}</span>${is?'':`<span class="ex">${esc(q.en)}</span>`}</button>${q.own?btn('Remove','adding'):sw(on,'show',i,'Show this reminder: '+q.ref)}</div>${S.last===i?'<p class="help bad" role="status">Keep at least one reminder on.</p>':''}${is?quote(q,.8):''}</div>`};
+ return `<div class="top"><div><h1 class="h1">Reminders</h1><p class="m">One of these is shown each time something is blocked.</p></div>${adding?'':btn('Add your own','adding')}</div>${adding?addForm('r'):''}<div style="margin-top:16px;border-top:1px solid var(--line)">${own.map(q=>item(q,99)).join('')}${QUOTES.map(item).join('')}</div>`},
+alternatives(){return `<h1 class="h1">Alternatives</h1><p class="m" style="margin-top:4px">Suggested in place of a blocked page, matched to what you were looking for.</p><h2>Your own, always shown first</h2>${S.state==='own'?row('My library','https://library.com/',btn('Remove','unlink')):''}${linkForm()}<h2>Included</h2><div class="pairs">${ALTERNATIVES.map(a=>`<div class="row"><div>${a.title}</div><p class="m">${a.links.map(l=>l[0]).join(', ')}</p></div>`).join('')}</div>`},
+settings(){if(S.state==='noanswer')return `<h1 class="h1">Settings</h1><p class="m" style="margin-top:4px" role="status">Your settings can’t be shown right now. They are kept, and appear here as soon as Haya Guard answers.</p>`;
+ return `<h1 class="h1">Settings</h1><p class="m" style="margin-top:4px">Turning protection on works at once. Turning it off asks you to think about it first.</p><h2>Protection</h2>${protection()}<h2>Guardian code</h2>${S.state==='code'?'<div style="height:12px"></div>':''}${code()}<h2>Updates</h2>${updates()}<div style="height:32px"></div>${removal()}`}};
+const asking=()=>{const q=question();return `<div class="asks"><div class="scroll" tabindex="-1">${quote(quoteFor(),.95)}</div><div class="foot"><h1 class="h1">${q.title}</h1><p class="m">${q.detail}</p>${S.screen==='wait'?`<div class="time" role="timer">${mm()}</div>`:''}${q.code}<div class="acts">${q.buttons}</div></div></div>`};
+const browser=body=>`<div class="tabs"><div><img src="../site/assets/${S.theme==='dark'?'logo-on-dark':'logo'}.svg" alt="">Haya Guard</div><i></i><svg viewBox="0 0 46 40"><path d="M18 20.5h10"/></svg><svg viewBox="0 0 46 40"><rect x="18.5" y="15.5" width="9" height="9"/></svg><svg viewBox="0 0 46 40"><path d="M18 15l10 10M28 15l-10 10"/></svg></div><div class="addr"><svg viewBox="0 0 16 16"><path d="M14 8H2M7 3L2 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-2-4.2M11.5 1v3h-3"/></svg><span>Haya Guard</span></div>${body}`;
+const links=()=>places().map(p=>`<h2>${p.title}</h2>${p.links.map(l=>`<a class="link" href="${l[1]}" onclick="return false"><b>${l[0]}</b>${l[2]?`<p class="m s">${l[2]}</p>`:''}</a>`).join('')}`).join('');
+function draw(){const n=S.size==='narrow'?' narrow':'',c=`win t-${S.theme}${n}`;
+ if(S.screen==='prompt'){return `<div class="${c} sheet full">${asking()}</div>`}
+ if(S.screen==='block')return `<div class="${c} sheet browser">${browser(`<div class="page scroll"><div class="left"><h1 class="h1">That page is blocked</h1><p class="m">Here is something better.</p><div style="height:28px"></div>${quote(quoteFor(),1.05)}</div><div>${links()}</div></div>`)}</div>`;
+ if(!MAIN.includes(S.screen)){return `<div class="${c} full">${caption()}<div class="client">${asking()}</div></div>`}
+ const bad=broken().length&&S.screen==='home';
+ return `<div class="${c}">${caption()}<div class="client"><div class="body"><nav role="tablist" aria-label="Pages" aria-orientation="vertical">${MAIN.map(k=>`<button type="button" role="tab" aria-selected="${k===S.screen}" tabindex="${k===S.screen?0:-1}" id="n-${k}" data-do="go" data-to="${k}">${NAMES[k]}${k==='home'&&bad?'<small>'+(S.state==='repairing'?'Repairing…':'Needs repair')+'</small>':''}</button>`).join('')}</nav><main class="scroll">${pages[S.screen]()}</main></div></div></div>`}
+</script></body></html>

@@ -1,0 +1,57 @@
+/* Shared by a.html and b.html. Every rule inside .win has a Slint equivalent: rectangle, path, text, image, layout. */
+@font-face{font-family:"Amiri Quran";src:url(../site/assets/AmiriQuran-Regular.ttf)}
+.t-light{color-scheme:light;--ground:#FDFDFA;--side:#F1F3E5;--control:#E8EBD8;--press:#DADFC4;--field:#FFFFFF;--text:#20260F;--muted:#59613F;--line:#DDE1CD;--edge:#7F8860;--accent:#424D1E;--accent2:#55622A;--on:#FDFDFA;--warn:#7E5200;--bad:#96371F;--lid:#424D1E;--lidtext:#F4F3C4;--lidmuted:#CDD0A0;--shadow:0 0 0 1px #0002,0 18px 48px #0004}
+.t-dark{color-scheme:dark;--ground:#191D0B;--side:#21270F;--control:#343C1B;--press:#434D25;--field:#12160A;--text:#F1F3E2;--muted:#B7BE97;--line:#353D1D;--edge:#879065;--accent:#E6E48C;--accent2:#D6D478;--on:#20260F;--warn:#F0C36B;--bad:#F0AC94;--lid:#424D1E;--lidtext:#F4F3C4;--lidmuted:#CDD0A0;--shadow:0 0 0 1px #fff2,0 18px 48px #0008}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#A9ACA3;font:14px/20px "Segoe UI Variable Text","Segoe UI",sans-serif}
+body.stage-dark{background:#0C0D0A}
+.mockbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;background:#2A2B28;color:#F3F3EF;font-size:13px}
+.mockbar label{display:flex;gap:6px;align-items:center}.mockbar select{font:inherit;color:#F3F3EF;background:#454741;border:1px solid #7B7E74;border-radius:4px;padding:4px 6px}
+.mockbar b{font-weight:600}.mockbar a{color:#F3F3EF}.mockbar .why{flex-basis:100%;color:#CFD1C8}
+.stage{padding:28px 24px 48px;display:flex;justify-content:safe center;overflow-x:auto}
+
+.win{--w:920px;--h:680px;position:relative;flex:none;width:var(--w);height:calc(var(--h) + 32px);background:var(--ground);color:var(--text);border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+.win.narrow{--w:640px;--h:480px}
+.win.sheet{--w:1040px;--h:660px;height:var(--h)}.win.sheet.narrow{--w:640px;--h:480px}
+.cap{position:absolute;inset:0 0 auto;height:32px;display:flex;align-items:center;font-size:12px;line-height:16px;z-index:3}
+.cap img{width:16px;height:16px;margin:0 16px}.cap span{flex:1}
+.cap svg{width:46px;height:32px;fill:none;stroke:currentColor;stroke-width:1}
+.client{position:absolute;inset:32px 0 0}
+
+h1,h2,p{margin:0}
+.win button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:left;cursor:default}
+.win :focus-visible,.focus{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.h1{font:600 28px/36px "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.2px}
+.win h2{font-size:14px;line-height:20px;font-weight:600}
+.m{color:var(--muted)}.m b{color:var(--text);font-weight:600}.s{font-size:12px;line-height:16px}
+.win .btn{flex:none;height:36px;padding:0 16px;border-radius:4px;background:var(--control);text-align:center;white-space:nowrap}
+.win .btn:hover:enabled{background:var(--press)}
+.win .btn.pri{background:var(--accent);color:var(--on);font-weight:600}.win .btn.pri:hover:enabled{background:var(--accent2)}
+.win .btn:disabled{background:var(--control);color:var(--muted);font-weight:400;opacity:1}
+.win .txt{color:var(--text);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--edge)}
+.win .txt:hover{text-decoration-color:var(--text)}
+.sw{flex:none;position:relative;width:40px;height:20px;border-radius:10px!important;border:1px solid var(--edge)!important}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--edge);transition:transform .12s ease-out}
+.win .sw[aria-checked=true]{background:var(--accent);border-color:var(--accent)!important}.sw[aria-checked=true]::after{background:var(--on);transform:translateX(20px)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}
+.f label{grid-column:1/-1;margin-bottom:6px}
+.f input,.fx input{min-width:0;width:100%;height:36px;padding:0 12px;font:inherit;color:var(--text);background:var(--field);border:1px solid var(--edge);border-radius:4px;outline-offset:-1px!important}
+.f input::placeholder{color:var(--muted);opacity:1}
+.f .help{grid-column:1/-1;min-height:20px;margin-top:6px;color:var(--muted)}
+.help.good{color:var(--text);font-weight:600}.help.bad{color:var(--bad)}
+.row{display:flex;align-items:center;gap:24px;min-height:60px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row>div:first-child{flex:1;min-width:0}
+.warn{color:var(--warn)}
+
+/* The reminder. The Arabic box is taller than its line, so no mark is cut. */
+.quote{text-align:center}
+.quote .ar{font:var(--ar,38px)/2.05 "Amiri Quran";padding:6px 0 2px;text-wrap:balance}
+.quote .en{font-size:var(--en,17px);line-height:1.5;max-width:62ch;margin:0 auto;text-wrap:pretty}
+.quote .ar+.en{margin-top:12px}
+.quote .ref{margin-top:10px;color:var(--muted);font-size:14px}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.time{font:600 56px/64px "Segoe UI Variable Display","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.acts{display:flex;gap:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.bare .mockbar{display:none}.bare .stage{padding:12px}
