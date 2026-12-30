@@ -68,12 +68,12 @@ const ALTERNATIVES=[
   "links": [
    [
     "Example site",
-    "https://exampleplus.shueisha.co.jp/",
+    "https://www.example.com/",
     "Official new chapters, free"
    ],
    [
     "Example site",
-    "https://www.viz.com/shonenjump",
+    "https://www.example.com/",
     "Official English releases"
    ],
    [
@@ -98,8 +98,8 @@ const ALTERNATIVES=[
     "Official example on YouTube, free"
    ],
    [
-    "Crunchyroll",
-    "https://www.crunchyroll.com/",
+    "Example site",
+    "https://www.example.com/",
     "Large official library"
    ]
   ]
