@@ -21,8 +21,8 @@ function Native([scriptblock]$run) { $ErrorActionPreference = 'Continue'; & $run
 function Snapshot {
     $keys = 'HKLM\SOFTWARE\Policies', 'HKLM\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters', 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters'
     foreach ($k in $keys) {
-        # Lease times change by themselves
-        Native { reg.exe query $k /s } | Where-Object { $_.Trim() -and $_ -notmatch 'Lease|^\s+T[12]\s|Dhcpv6|DhcpInterfaceOptions|DhcpGatewayHardware|End of search' }
+        # Lease times change by themselves. An empty NameServer is how Windows writes that DNS comes from the router: the same as none
+        Native { reg.exe query $k /s } | Where-Object { $_.Trim() -and $_ -notmatch 'Lease|^\s+T[12]\s|Dhcpv6|DhcpInterfaceOptions|DhcpGatewayHardware|End of search|^\s+NameServer\s+REG_SZ\s*$' }
     }
     Get-DnsClientServerAddress | Sort-Object InterfaceAlias, AddressFamily | ForEach-Object { "dns $($_.InterfaceAlias) $($_.AddressFamily) $($_.ServerAddresses -join ',')" }
     Get-NetFirewallRule | Sort-Object Name | ForEach-Object { "firewall $($_.Name) $($_.Enabled) $($_.Action)" }
