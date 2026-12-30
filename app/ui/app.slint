@@ -19,8 +19,8 @@ component Tabs inherits FocusScope {
     height: 42px;
     accessible-role: tab-list;
     key-pressed(e) => {
-        if e.text == Key.RightArrow || e.text == Key.DownArrow { root.pick(Math.mod(root.current + 1, 5)); return accept; }
-        if e.text == Key.LeftArrow || e.text == Key.UpArrow { root.pick(Math.mod(root.current + 4, 5)); return accept; }
+        if e.text == Key.RightArrow || e.text == Key.DownArrow { Focus.shown = true; root.pick(Math.mod(root.current + 1, 5)); return accept; }
+        if e.text == Key.LeftArrow || e.text == Key.UpArrow { Focus.shown = true; root.pick(Math.mod(root.current + 4, 5)); return accept; }
         reject
     }
     focus-gained(reason) => { Focus.gained(reason); }
@@ -104,6 +104,7 @@ export component App inherits Window {
     preferred-height: 680px;
     min-width: 640px;
     min-height: 480px;
+    forward-focus: tabs;
 
     in-out property <View> view;
     in-out property <int> page;
@@ -288,6 +289,7 @@ export component App inherits Window {
             spacing: 24px;
             VerticalLayout {
                 alignment: start;
+                horizontal-stretch: 1;
                 Heading { text: Words.reminders; }
                 Muted { text: Words.reminders-detail; }
             }
@@ -406,11 +408,13 @@ export component App inherits Window {
                     spacing: 12px;
                     VerticalLayout {
                         spacing: 6px;
+                        horizontal-stretch: 1;
                         Line { text: Words.link-name; accessible-role: none; }
                         Field { label: Words.link-name; text <=> root.link-name; accepted => { root.link(); } }
                     }
                     VerticalLayout {
                         spacing: 6px;
+                        horizontal-stretch: 1;
                         Line { text: Words.link-url; accessible-role: none; }
                         Field { label: Words.link-url; text <=> root.link-url; accepted => { root.link(); } }
                     }
@@ -604,7 +608,9 @@ export component App inherits Window {
         x: root.narrow ? 32px : 56px;
         y: 52px;
         width: parent.width - 2 * self.x;
-        height: max(0px, root.home-goal - self.y);
+        room: max(0px, root.home-goal - self.y);
+        // A text that scrolls stops higher, where the lid is still as wide as the text
+        height: self.fits ? self.room : max(0px, self.room - max(0px, root.home-dip * 0.4));
         largest: root.short || root.narrow ? 54px : 76px;
         quote: root.today;
         // The words appear when the lid is there to carry them
@@ -622,6 +628,8 @@ export component App inherits Window {
     // ---- Asking first
     esc := FocusScope {
         visible: root.asking;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
         // Escape keeps things as they are
         key-pressed(e) => {
             if e.text == Key.Escape { root.keep(); return accept; }
@@ -634,11 +642,11 @@ export component App inherits Window {
             quote: root.view == View.wait && root.wait-quote.english != "" ? root.wait-quote : root.today;
             goal: root.height - q.low - q.thick - q.dip * 0.4 - 4px;
             reach: lid.reach;
-            extra: root.view == View.wait ? (root.short ? 54px : 72px) : root.need-code ? 96px : root.said("ask") != "" ? 30px : 0px;
+            extra: root.view == View.wait ? (root.short ? 66px : 86px) : root.need-code ? 96px : root.said("ask") != "" ? 30px : 0px;
             title: root.view == View.ask ? Words.ask-titles[root.ask-kind] : root.view == View.leave ? Words.leave-title : root.view == View.wait ? Words.wait-title : Words.ready-title;
             detail: root.view == View.ask ? Words.ask-detail : root.view == View.leave ? Words.leave-detail : root.view == View.wait ? Words.wait-detail : Words.ready-detail;
             if root.view == View.wait: Text {
-                height: root.short ? 54px : 72px;
+                height: root.short ? 66px : 86px;
                 text: Math.floor(root.left / 60) + ":" + (Math.mod(root.left, 60) < 10 ? "0" : "") + Math.mod(root.left, 60);
                 font-size: root.short ? 40px : 52px;
                 font-weight: 600;
@@ -651,17 +659,21 @@ export component App inherits Window {
                 visible: root.need-code;
                 height: root.need-code ? 60px : 0px;
                 VerticalLayout {
-                    width: 260px;
+                    width: 320px;
                     spacing: 4px;
                     Line { text: Words.ask-code; accessible-role: none; }
                     code := Field { label: Words.ask-code; secret: true; accepted => { root.go-on(); } }
                 }
             }
-            if root.need-code || root.said("ask") != "": Note {
+            if root.need-code || root.said("ask") != "": HorizontalLayout {
                 height: root.need-code ? 36px : 30px;
-                result: root.said("ask");
-                bad: true;
-                horizontal-alignment: center;
+                alignment: center;
+                Note {
+                    width: root.need-code ? 320px : root.width - 48px;
+                    result: root.said("ask");
+                    bad: true;
+                    horizontal-alignment: root.need-code ? TextHorizontalAlignment.left : TextHorizontalAlignment.center;
+                }
             }
             HorizontalLayout {
                 alignment: center;

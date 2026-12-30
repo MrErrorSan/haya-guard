@@ -1,6 +1,7 @@
 //! Draws every state of the windows with made-up data, without opening one or asking the service.
 //!
 //! `cargo run --example preview -- <folder> [name filter]` writes .ppm pictures.
+//! `SCALE=2` draws them larger, `SIZE=380x560` adds a size of its own, for the website.
 use haya_engine::config::built_in_reminders;
 use haya_ui::*;
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
@@ -177,6 +178,11 @@ const STATES: &[(&str, Set)] = &[
         a.set_wait_quote(quote(&built_in_reminders()[4]));
         a.set_view(View::Wait);
     }),
+    ("removal-start", |a| {
+        a.set_left(300);
+        a.set_wait_quote(quote(&built_in_reminders()[5]));
+        a.set_view(View::Wait);
+    }),
     ("over", |a| a.set_view(View::Ready)),
 ];
 
@@ -197,8 +203,12 @@ fn main() {
     let dir = std::path::PathBuf::from(args.first().expect("a folder to write to"));
     let only = args.get(1).cloned().unwrap_or_default();
     let scale: f32 = std::env::var("SCALE").ok().and_then(|s| s.parse().ok()).unwrap_or(1.0);
+    let mut sizes = vec![((920, 680), "wide"), ((640, 480), "small"), ((1600, 900), "large")];
+    if let Some((w, h)) = std::env::var("SIZE").ok().as_deref().and_then(|s| s.split_once('x')) {
+        sizes.push(((w.parse().unwrap(), h.parse().unwrap()), "own"));
+    }
     slint::platform::set_platform(Box::new(Paper(Instant::now()))).unwrap();
-    for (size, tag) in [((920, 680), "wide"), ((640, 480), "small"), ((1600, 900), "large")] {
+    for (size, tag) in sizes {
         for dark in [false, true] {
             let end = format!("{tag}-{}.ppm", if dark { "dark" } else { "light" });
             for (name, set) in STATES {
@@ -252,6 +262,7 @@ fn main() {
         draw(&dir.join("moving-0.ppm"), (920, 680), 1.0, false);
         std::thread::sleep(Duration::from_millis(900));
         for (step, page) in [(1, 1), (5, 0)] {
+            slint::platform::update_timers_and_animations();
             app.set_page(page);
             for i in 0..4 {
                 draw(&dir.join(format!("moving-{}.ppm", step + i)), (920, 680), 1.0, true);

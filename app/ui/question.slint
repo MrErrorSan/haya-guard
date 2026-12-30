@@ -25,7 +25,9 @@ export component Question inherits Rectangle {
         x: root.width < 760px ? 32px : 56px;
         y: root.top;
         width: parent.width - 2 * self.x;
-        height: max(0px, root.goal - root.top);
+        room: max(0px, root.goal - root.top);
+        // A text that scrolls stops higher, where the lid is still as wide as the text
+        height: self.fits ? self.room : max(0px, self.room - root.dip * 0.4);
         largest: root.short || root.width < 760px ? 54px : 76px;
         quote: root.quote;
         // The words appear when the lid is there to carry them

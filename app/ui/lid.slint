@@ -60,11 +60,27 @@ component Trial inherits Rectangle {
     out property <length> english-width: root.long ? root.width : min(root.width, root.english * 31);
     out property <length> arabic-height: root.quote.arabic == "" ? 0px : a.preferred-height;
     out property <length> english-height: e.preferred-height;
-    out property <length> gap: root.quote.arabic == "" ? 0px : root.arabic * 0.25;
+    out property <length> gap: root.quote.arabic == "" ? 0px : max(12px, root.arabic * 0.25);
     out property <length> total: root.arabic-height + root.gap + root.english-height + 30px;
     visible: false;
     a := Text { width: parent.width; text: root.quote.arabic; font-family: "Amiri Quran"; font-size: root.arabic; wrap: word-wrap; accessible-role: none; }
     e := Text { width: root.english-width; text: root.quote.english; font-size: root.english; wrap: word-wrap; accessible-role: none; }
+}
+
+// The narrowest width that needs no more lines: the lines get even, and no word is left alone on the last one.
+component Even inherits Rectangle {
+    in property <string> text;
+    in property <string> family;
+    in property <length> size;
+    in property <length> full;
+    out property <length> best: a.preferred-height <= z.preferred-height ? a.width : b.preferred-height <= z.preferred-height ? b.width : c.preferred-height <= z.preferred-height ? c.width : d.preferred-height <= z.preferred-height ? d.width : e.preferred-height <= z.preferred-height ? e.width : root.full;
+    visible: false;
+    a := Text { width: root.full * 0.55; text: root.text; font-family: root.family; font-size: root.size; wrap: word-wrap; accessible-role: none; }
+    b := Text { width: root.full * 0.65; text: root.text; font-family: root.family; font-size: root.size; wrap: word-wrap; accessible-role: none; }
+    c := Text { width: root.full * 0.75; text: root.text; font-family: root.family; font-size: root.size; wrap: word-wrap; accessible-role: none; }
+    d := Text { width: root.full * 0.85; text: root.text; font-family: root.family; font-size: root.size; wrap: word-wrap; accessible-role: none; }
+    e := Text { width: root.full * 0.93; text: root.text; font-family: root.family; font-size: root.size; wrap: word-wrap; accessible-role: none; }
+    z := Text { width: root.full; text: root.text; font-family: root.family; font-size: root.size; wrap: word-wrap; accessible-role: none; }
 }
 
 // A reminder as large as its place allows. It is always whole: one that is too long for its place scrolls.
@@ -76,7 +92,7 @@ export component Verse inherits Rectangle {
     // The height to size for, when it differs from the height now
     in property <length> room: self.height;
     out property <bool> fits: s9.total <= root.room;
-    out property <length> bottom: root.y + max(0px, (root.height - root.total) / 2) + root.total;
+    out property <length> bottom: root.y + min(root.height, max(0px, (root.height - root.total) / 2) + root.total);
     property <bool> long: root.quote.arabic.character-count > 260;
 
     s0 := Trial { width: root.width; quote: root.quote; long: root.long; arabic: root.largest; }
@@ -101,21 +117,27 @@ export component Verse inherits Rectangle {
     property <length> english-height: at(s0.english-height, s1.english-height, s2.english-height, s3.english-height, s4.english-height, s5.english-height, s6.english-height, s7.english-height, s8.english-height, s9.english-height);
     property <length> total: at(s0.total, s1.total, s2.total, s3.total, s4.total, s5.total, s6.total, s7.total, s8.total, s9.total);
 
+    // Room for the marks above the first line, when the text fills its place
+    property <length> air: root.fits ? 0px : 10px;
+    property <length> all: root.total + 2 * root.air;
+    even-arabic := Even { text: root.quote.arabic; family: "Amiri Quran"; size: root.arabic; full: root.width; }
+    even-english := Even { text: root.quote.english; family: "Segoe UI"; size: root.english; full: root.english-width; }
+
     flick := Flickable {
         width: 100%;
         height: 100%;
         content-width: self.width;
-        content-height: max(self.height, root.total);
-        interactive: root.total > root.height;
+        content-height: max(self.height, root.total + 2 * root.air);
+        interactive: root.total + 2 * root.air > root.height;
         body := Rectangle {
-            y: max(0px, (root.height - root.total) / 2);
+            y: max(root.air, (root.height - root.total) / 2);
             width: 100%;
             height: root.total;
             if root.quote.arabic != "": Text {
                 // The renderer cuts letters at the edge of a text's box, and Quran marks reach past the line height:
                 // the box is taller than the text it was measured for.
                 y: root.arabic * -0.4;
-                width: 100%;
+                width: even-arabic.best;
                 height: root.arabic-height + root.arabic * 0.8;
                 text: root.quote.arabic;
                 font-family: "Amiri Quran";
@@ -127,7 +149,7 @@ export component Verse inherits Rectangle {
             }
             Text {
                 y: root.total - 30px - root.english-height;
-                width: root.english-width;
+                width: even-english.best;
                 height: root.english-height;
                 text: root.quote.english;
                 font-size: root.english;
@@ -148,11 +170,11 @@ export component Verse inherits Rectangle {
         }
     }
     // Shows that there is more to read
-    if root.total > root.height + 1px: Rectangle {
+    if root.all > root.height + 1px: Rectangle {
         x: root.width - 4px;
-        y: -flick.content-y / root.total * root.height;
+        y: -flick.content-y / root.all * root.height;
         width: 4px;
-        height: root.height * root.height / root.total;
+        height: root.height * root.height / root.all;
         border-radius: 2px;
         background: root.quiet;
     }

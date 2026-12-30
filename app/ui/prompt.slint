@@ -34,6 +34,8 @@ export component Prompt inherits Window {
     }
     keys := FocusScope {
         forward-focus: first;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
         // Escape means what the first button means: nothing is opened
         key-pressed(e) => {
             if e.text == Key.Escape && first.enabled { root.done(false); return accept; }

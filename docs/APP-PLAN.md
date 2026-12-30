@@ -48,9 +48,9 @@ No browsing history is kept or shown.
 1. **Uninstall:** Yes, then a 5-minute wait.
 2. **Technology:** Rust and Slint, with an Inno Setup installer.
 3. **Audience:** anyone who chooses this protection for themselves, and parents. So: no personal details or machine-specific values in the code, settings that others can change, and every quote with its source.
-4. **Layout:** A, the sidebar. Reference: `mocks/layout.html`.
-5. **Icon:** the crescent lid from round 4: one tapered eyelid with four short lashes, in a single colour. The 16 and 24 px sizes have their own drawing with three lashes. Reference: `mocks/icon.html`, files in `mocks/icon-svg/`.
-6. **Animation:** eye open while a check needs attention; the lid lowers when protected. No constant movement in the protected state, and none when Windows animations are off.
+4. **Layout** (2026-12-31, replaces the sidebar): the window is a lowered eyelid. The day's reminder is on the lid, the state and the buttons are in the light under it, and the pages are tabs on the lid. In a question the buttons always stay in view and only the reminder scrolls. Reference: `mocks/ui/b2.html`.
+5. **Icon** (2026-12-31, replaces the closed eye): an olive under its leaf, two colours, one drawing for every size and no tile. Source: `mocks/logo/olive-and-leaf*.svg`; the app uses `app/assets/haya-guard.svg`, `mark.svg` and `mark-on-dark.svg`.
+6. **Animation:** the lid lowers when protected and on Home, and lifts to show a page or what needs repair (650 ms). Reminders never move. Nothing moves in the protected state, and nothing at all when Windows animations are off.
 7. **Colours:** olive `#424D1E` and oil `#E6E48C`, from Surah An-Nur (24:30 and 24:35). Dark green, cream and gold were dropped as too generic.
 8. **Mocks:** only the final ones are kept.
 9. **Screens and wording**: never show blocked sites or words, only counts. No technical terms, no hints about ways around the block, and never tell the user to go and fix something. Wording must suit any new user, including parents. All window text is in `app/ui/text.slint`. This replaces the wording and site lists in `mocks/layout.html`.
