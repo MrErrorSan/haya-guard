@@ -267,3 +267,4 @@ small span{display:inline-block}
 .lost h1{font-size:clamp(2.6rem,6.6vw,6rem)}
 .lost p{margin:var(--s3) auto var(--s4);color:var(--white)}
 @media(max-width:600px){.asks picture,.own picture{max-width:400px;margin:auto}}
+.inst .next{display:block;max-width:56ch;margin:14px auto 0}

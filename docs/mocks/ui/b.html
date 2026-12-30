@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Haya Guard window, direction B</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* The lid: one olive shape behind everything, from the top of the window to a curved edge. Only its edge moves. */
+.lid{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.lid path{fill:var(--lid);transition:d .65s cubic-bezier(.4,0,.2,1)}
+.cap{color:var(--lidtext)}
+.tabsb{position:absolute;z-index:2;top:36px;left:28px;right:28px;display:flex;gap:4px;color:var(--lidmuted)}
+.narrow .tabsb{left:8px;right:8px;gap:0}
+.win .tabsb button{position:relative;height:40px;padding:0 12px;border-radius:4px}.win .tabsb button:hover{color:var(--lidtext)}
+.win .tabsb [aria-selected=true]{color:var(--lidtext);font-weight:600}
+.tabsb [aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:#E6E48C}
+.win .tabsb button:focus-visible,.onlid:focus-visible{outline-color:#E6E48C;outline-offset:-2px}
+.onlid{position:absolute;left:0;right:0;display:flex;padding:0 56px;color:var(--lidtext);scrollbar-color:#8F9A5C transparent!important}
+.narrow .onlid{padding:0 32px}
+.onlid .quote{margin:auto}.onlid .ref{color:var(--lidmuted)}
+.under{position:absolute;left:0;right:0;bottom:0;padding:0 40px 36px;display:flex;align-items:end;gap:24px}
+.narrow .under{padding:0 24px 20px}
+.under>div:first-child{flex:1;min-width:0}.under .m{margin-top:4px;max-width:60ch}
+.under.asking{display:block;text-align:center}.under.asking .m{max-width:640px;margin:4px auto 0}
+.under.asking .h1{font-size:20px;line-height:28px}
+.under.asking .acts{justify-content:center;margin-top:20px}.narrow .under.asking .acts{margin-top:14px}
+.codef{width:260px;margin:14px auto 0;text-align:left}.codef input{margin-top:4px;width:100%;height:36px;padding:0 12px;font:inherit;color:inherit;background:var(--field);border:1px solid var(--edge);border-radius:4px}.codef .help{font-size:14px;min-height:20px;margin-top:4px}.codef+.acts{margin-top:6px!important}
+.under .time{margin-top:6px}.narrow .under .time{font-size:44px;line-height:48px;margin:0}
+/* Pages: what it is on the left, what you do on the right */
+main{position:absolute;inset:104px 0 0;padding:20px 40px 40px}
+.narrow main{padding:12px 24px 24px}
+.part{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0 40px;padding:24px 0;border-top:1px solid var(--line)}
+.part:first-of-type{border-top:0}.part .row:last-child{border-bottom:0;padding-bottom:0}.part .row:first-child{padding-top:0;min-height:44px}
+.part h2{font-weight:600}.part aside .m{margin-top:4px}
+.narrow .part{grid-template-columns:1fr;gap:8px;padding:12px 0}.narrow .part aside{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}.narrow .part aside .m{margin:0}
+.head{padding:4px 0 8px}.head .m{margin-top:4px}
+.checksb{border-top:1px solid var(--line);margin-top:20px}.checksb .row{min-height:52px}.checksb b{font-weight:600;display:inline-block;width:240px}.narrow .checksb b{display:block}
+.under.faults{align-items:center;align-content:start;flex-wrap:wrap;gap:0 24px;padding-top:28px}.narrow .under.faults{padding-top:10px}
+.flt{flex-basis:100%;margin-top:18px;border-top:1px solid var(--line)}.narrow .flt{margin-top:8px}
+.flt p{display:flex;align-items:center;min-height:38px;border-bottom:1px solid var(--line)}.narrow .flt p{min-height:32px}.flt b{flex:none;width:160px;font-weight:600}.narrow .flt b{width:112px}.flt .m{margin:0}
+/* The longest reminder uses the width it has, so that it stays whole */
+.onlid .long .en,.web .long .en{max-width:112ch}.web .long .en{font-size:14px;line-height:20px}.onlid .long .ar,.web .long .ar{line-height:1.9;padding:4px 0 0}.onlid .long .en{line-height:20px;font-size:14px}
+/* Reminders: names at the side, one read at a time */
+.rhead{position:absolute;inset:104px 0 auto;padding:24px 40px 0;display:flex;align-items:center;gap:24px}.rhead>div{flex:1}.rhead .m{margin-top:4px}.narrow .rhead{padding:16px 24px 0}
+.read{position:absolute;inset:200px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:100%}
+.narrow .read{inset:186px 0 0;grid-template-columns:228px minmax(0,1fr)}
+.names{padding:8px 8px 12px 28px;border-right:1px solid var(--line)}.narrow .names{padding:8px 4px 12px 12px}
+.names .h1{padding:0 12px 10px}
+.win .names .nm{position:relative;display:flex;width:100%;min-height:40px;align-items:center;gap:8px;padding:2px 12px;border-radius:4px}.nm>span{flex:1;min-width:0}.nm i{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:18px}.nm i+i{font-size:12px;line-height:16px;font-weight:400;color:var(--muted)}.nm small{font-size:12px;color:var(--muted)}
+.win .nm:hover{background:var(--control)}.win .nm[aria-pressed=true]{background:var(--control);font-weight:600}
+.nm[aria-pressed=true]::before{content:"";position:absolute;left:0;top:12px;width:3px;height:16px;border-radius:2px;background:var(--accent)}
+.names .btn{margin:12px 0 0 12px}
+.reader{display:flex;flex-direction:column;padding:20px 40px 28px}.narrow .reader{padding:8px 20px 4px}.narrow .reader .sh{padding-top:6px}.narrow .reader .help{margin-top:4px}
+.rq{flex:1;min-height:0;display:flex}.reader .quote{margin:auto;padding:4px 0 12px}.reader .sh{padding-top:12px}
+.reader .sh{display:flex;align-items:center;justify-content:center;gap:12px}.reader .help{text-align:center;min-height:20px;margin-top:8px;font-size:14px}
+.fx{display:grid;gap:6px}.fx input{margin-bottom:12px}
+.fx.two{grid-template-columns:1fr 1fr auto;gap:0 12px;align-items:end}.fx.two input{margin:6px 0 0}.fx.two .help{grid-column:1/-1;font-size:14px;margin-top:6px;color:var(--muted)}.fx.two .help.good{color:var(--text)}.fx.two .help.bad{color:var(--bad)}
+/* Browser */
+.tabs{position:absolute;z-index:2;inset:0 0 auto;height:40px;background:var(--control);display:flex;align-items:end;padding-left:12px;font-size:12px}
+.tabs div{display:flex;align-items:center;gap:8px;height:32px;width:220px;padding:0 12px;border-radius:8px 8px 0 0;background:var(--ground)}.tabs img{width:16px;height:16px}.tabs i{flex:1}.tabs svg{width:46px;height:40px;fill:none;stroke:currentColor}
+.addr{position:absolute;z-index:2;inset:40px 0 auto;height:44px;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--ground)}.addr svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.5}.addr span{flex:1;height:28px;border-radius:14px;background:var(--side);padding:4px 14px;font-size:13px;color:var(--muted)}
+.web{position:absolute;inset:84px 0 0}
+.web .onpage{position:relative;color:var(--lidtext);padding:32px 48px 76px;text-align:center}.web .onpage .m,.web .onpage .ref{color:var(--lidmuted)}
+.web .onpage svg{position:absolute;inset:0;width:100%;height:100%}.web .onpage>div,.web .onpage>h1,.web .onpage>p{position:relative}
+.web .quote .en{max-width:80ch}
+.web .onpage path{fill:var(--lid)}
+.web .onpage .h1{font-size:20px;line-height:28px}.web .onpage .quote{margin-top:20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;max-width:860px;margin:0 auto;padding:20px 48px 32px}.cols.three{grid-template-columns:repeat(3,1fr);gap:0 40px;max-width:940px}.cols.one{grid-template-columns:minmax(0,420px);justify-content:center}
+.narrow .cols{gap:0 24px;padding:8px 24px 20px}.narrow .web .onpage{padding:10px 24px 40px}.narrow .web .onpage .quote{margin-top:0}.narrow .web .onpage .ref{margin-top:4px}.narrow .web .ar{padding-top:0}.narrow .web .ar+.en{margin-top:4px}.narrow .link{padding:5px 0}.narrow .cols:not(.one) h2{min-height:20px}
+.web .islong{padding:16px 48px 48px}.web .islong .quote{margin-top:4px}
+.cols h2{font-weight:600;margin-bottom:2px}
+.link{display:block;padding:9px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.link b{font-weight:600;color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--edge)}
+</style></head><body>
+<div class="mockbar" data-name="Direction B" data-why="Departs from decision 4: no sidebar, the pages are tabs on the lid. The lid is the window: down over the page when you’re protected, raised when something needs repair or you have work to do."></div>
+<div class="stage"></div>
+<script src="data.js"></script><script src="base.js"></script>
+<script>
+window.darkCap=true;const MAIN=['home','sites','reminders','alternatives','settings'];
+// Lid edge: h is its height at the sides, d how far the middle hangs below that (negative: raised)
+let was=null;const shape=([h,d])=>`M0 0H100V${h}Q50 ${h+2*d} 0 ${h}Z`;
+const lid=(h,d)=>{const to=[h,d],from=was||to;return `<svg class="lid" data-to="${to}" viewBox="0 0 100 ${H()}" preserveAspectRatio="none" aria-hidden="true"><path style="d:path('${shape(from)}')"/></svg>`};
+const H=()=>S.screen==='prompt'?(S.size==='narrow'?480:660):S.size==='narrow'?512:712;
+function after(){const l=document.querySelector('.lid');if(!l){was=null;return}const p=l.firstChild,t=l.dataset.to.split(',').map(Number);p.getBoundingClientRect();p.style.d=`path('${shape(t)}')`;was=t}
+const tabs=()=>`<nav class="tabsb" role="tablist" aria-label="Pages">${MAIN.map(k=>`<button type="button" role="tab" aria-selected="${k===S.screen}" tabindex="${k===S.screen?0:-1}" id="n-${k}" data-do="go" data-to="${k}">${NAMES[k]}</button>`).join('')}</nav>`;
+const onlid=(top,bottom,k=1)=>`<div class="onlid scroll" style="top:${top}px;height:${bottom-top}px">${quote(quoteFor(),k)}</div>`;
+const checkRows=list=>`<div class="checksb">${list.map(i=>`<div class="row"><div><b>${CHECKS[i][0]}</b><span class="m">${CHECKS[i][1]}</span></div><span class="m">On</span></div>`).join('')}</div>`;
+const part=(t,d,body)=>`<section class="part"><aside><h2>${t}</h2>${d?`<p class="m">${d}</p>`:''}</aside><div>${body}</div></section>`;
+function home(){const n=S.size==='narrow',h=H(),[t,d]=W.home[S.state],b=broken(),ok=S.state==='protected';
+ if(S.state==='checks')return lid(88,12)+tabs()+`<main class="scroll"><div class="top" style="display:flex;align-items:center;gap:24px"><div style="flex:1"><h1 class="h1">${t}</h1><p class="m">${d}</p></div>${btn('Hide checks','checks')}</div>${checkRows([0,1,2,3,4])}</main>`;
+ const wrong=b.length>0,edge=ok?h-(n?136:172):wrong?h-(n?212:286):h-(n?128:160),dip=ok?(n?30:52):wrong&&S.state!=='repairing'?(n?-24:-44):0;
+ // Faults: the lid is up by about a quarter of the window, and the light below says what is wrong
+ const up=wrong&&S.noquote?[88,12]:[edge,dip];
+ return lid(...up)+tabs()+(S.noquote?'':onlid(84,edge+Math.min(dip,0)-6,n?.95:wrong?1:1.18))+`<div class="under${wrong?' faults':''}"${wrong?` style="top:${wrong&&S.noquote?112:edge}px"`:''}><div role="status"><h1 class="h1">${t}</h1><p class="m">${d}</p></div>${wrong&&S.state!=='repairing'?btn('Repair now','repair',{pri:1}):S.state==='noanswer'?btn('Start it now','repair',{pri:1}):ok?btn('Show checks','checks'):''}${wrong?`<div class="flt">${b.map(i=>`<p><b>${CHECKS[i][0]}</b><span class="m">${WRONG[i]}</span></p>`).join('')}</div>`:''}</div>`}
+const pages={
+sites:()=>`<div class="head"><h1 class="h1">Sites</h1><p class="m">Adult sites are already blocked. You can block anything else you want to stay away from.</p></div>`+part('Block something else',counts(),blockForm())+part('Blocked by mistake?','Adult sites always stay blocked.',openForm().replace('It is checked first. Adult sites always stay blocked.','Haya Guard checks it first.')),
+alternatives:()=>`<div class="head"><h1 class="h1">Alternatives</h1><p class="m">Suggested in place of a blocked page, matched to what you were looking for.</p></div>`+part('Your own','Always shown first.',(S.state==='own'?row('My library','https://library.com/',btn('Remove','unlink'))+'<div style="height:16px"></div>':'')+linkForm())+`<div style="border-top:1px solid var(--line)"></div>`+ALTERNATIVES.map(a=>`<section class="part" style="padding:12px 0;gap:0 40px"><p>${a.title}</p><p class="m">${a.links.map(l=>l[0]).join(', ')}</p></section>`).join(''),
+settings:()=>`<div class="head"><h1 class="h1">Settings</h1><p class="m" role="status">${S.state==='noanswer'?'Your settings can’t be shown right now. They are kept, and appear here as soon as Haya Guard answers.':'Turning protection on works at once. Turning it off asks you to think about it first.'}</p></div>`+(S.state==='noanswer'?'':part('Protection','',protection())+part('Guardian code','For parents, or a friend you trust.',code().replace('For parents, or a friend you trust. ',''))+part('Updates','',updates())+part('Remove Haya Guard','Puts this PC back as it was before.',`<div style="text-align:right">${btn('Uninstall','leave')}</div>`))};
+function reminders(){S.reader=1;const own=S.state==='added'?[{ar:'',en:'Call home first.',ref:'My father'}]:[],i=S.open<0?0:S.open,q=S.state==='added'?own[0]:QUOTES[i],on=!S.off.includes(i);
+ const nm=(q,i,sel,off)=>`<button type="button" class="nm" data-do="read" data-i="${i}" aria-pressed="${sel}"><span><i>${esc(q.ref)}</i><i>${esc(q.en)}</i></span>${off?'<small>Off</small>':''}</button>`;
+ return `<div class="rhead"><div><h1 class="h1">Reminders</h1><p class="m">One of these is shown each time something is blocked.</p></div>${S.state==='adding'?'':btn('Add your own','adding')}</div><div class="read"><div class="names scroll">${own.map(q=>nm(q,99,true)).join('')}${QUOTES.map((q,k)=>nm(q,k,k===i&&!own.length&&S.state!=='adding',S.off.includes(k))).join('')}</div><div class="reader">${S.state==='adding'?`<h2 style="font-weight:600;margin-bottom:16px">Add your own</h2>${addForm('r')}`:`<div class="rq scroll">${quote(q,.95)}</div><div class="sh">${own.length?btn('Remove','adding'):`Show this reminder ${sw(on,'show',i,'Show this reminder: '+q.ref)}`}</div><p class="help ${S.last===i?'bad':'good'}" role="status">${S.last===i?'Keep at least one reminder on.':own.length?'Added.':''}</p>`}</div></div>`}
+function asking(){const q=question(),n=S.size==='narrow',sheet=S.screen==='prompt',code=!!q.code,wait=S.screen==='wait';
+ const low=(n?150:196)+(code?(n?84:92):wait?(n?64:66):0)+(sheet&&!n?6:0),edge=H()-low,dip=n?18:40;
+ return lid(edge-dip*.6,dip)+onlid(sheet?24:40,edge-dip*.6-4,n?.9:1.08)+`<div class="under asking"><h1 class="h1">${q.title}</h1><p class="m">${q.detail}</p>${wait?`<div class="time" role="timer">${mm()}</div>`:''}${q.code}<div class="acts">${q.buttons}</div></div>`}
+function block(){const p=places();return `<div class="tabs"><div><img src="../site/assets/${S.theme==='dark'?'logo-on-dark':'logo'}.svg" alt="">Haya Guard</div><i></i><svg viewBox="0 0 46 40"><path d="M18 20.5h10"/></svg><svg viewBox="0 0 46 40"><rect x="18.5" y="15.5" width="9" height="9"/></svg><svg viewBox="0 0 46 40"><path d="M18 15l10 10M28 15l-10 10"/></svg></div><div class="addr"><svg viewBox="0 0 16 16"><path d="M14 8H2M7 3L2 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-2-4.2M11.5 1v3h-3"/></svg><span>Haya Guard</span></div><div class="web scroll"><div class="onpage${quoteFor().ar.length>LONG?' islong':''}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100V86Q50 114 0 86Z"/></svg><h1 class="h1">That page is blocked</h1><p class="m">Here is something better.</p><div>${quote(quoteFor(),S.size==='narrow'?.85:1.1)}</div></div><div class="cols${p.length===3?' three':p.length===1?' one':''}">${p.map(x=>`<section><h2>${x.title}</h2>${x.links.map(l=>`<a class="link" href="${l[1]}" onclick="return false"><b>${l[0]}</b>${l[2]?`<p class="m s">${l[2]}</p>`:''}</a>`).join('')}</section>`).join('')}</div></div>`}
+function draw(){const n=S.size==='narrow'?' narrow':'',c=`win t-${S.theme}${n}`;S.reader=0;
+ if(S.screen==='prompt')return `<div class="${c} sheet">${asking()}</div>`;
+ if(S.screen==='block')return `<div class="${c} sheet">${block()}</div>`;
+ if(!MAIN.includes(S.screen))return `<div class="${c}">${asking().replace('</svg>','</svg>'+caption())}</div>`;
+ return `<div class="${c}">${S.screen==='home'?home().replace('</svg>','</svg>'+caption()):lid(88,12)+caption()+tabs()+(S.screen==='reminders'?reminders():`<main class="scroll">${pages[S.screen]()}</main>`)}</div>`}
+</script></body></html>
