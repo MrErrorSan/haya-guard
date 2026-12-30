@@ -1,0 +1,60 @@
+// A question with its reminder on the lid and its buttons in the light below. The buttons never leave the window:
+// when there is little room, the reminder scrolls. Used by the window and by the prompt over the browser.
+import { Theme } from "theme.slint";
+import { Quote, Line, Muted } from "controls.slint";
+import { Lid, Verse } from "lid.slint";
+
+export component Question inherits Rectangle {
+    in property <Quote> quote;
+    in property <string> title;
+    in property <string> detail;
+    // What stands between the words and the buttons: a clock, a code or nothing
+    in property <length> extra: 0px;
+    in property <length> top: 20px;
+    // The edge of the lid it stands under
+    in property <length> reach;
+    in property <length> goal;
+    out property <bool> short: self.height < 580px;
+    out property <length> dip: root.width < 760px || root.short ? 40px : 76px;
+    out property <length> thick: root.width < 760px ? 7px : 10px;
+    out property <length> low: words + root.extra + 36px + (root.short ? 42px : 72px);
+    property <length> words: t.preferred-height + 2px + d.preferred-height;
+    property <length> side: root.width < 760px ? 24px : 40px;
+
+    verse := Verse {
+        x: root.width < 760px ? 32px : 56px;
+        y: root.top;
+        width: parent.width - 2 * self.x;
+        height: max(0px, root.goal - root.top);
+        largest: root.short || root.width < 760px ? 54px : 76px;
+        quote: root.quote;
+        // The words appear when the lid is there to carry them
+        visible: root.goal <= root.reach + 1px && self.height > 60px;
+    }
+    under := Rectangle {
+        y: parent.height - root.low;
+        height: root.low;
+        t := Line {
+            y: root.short ? 8px : 22px;
+            width: min(root.width - 2 * root.side, 640px);
+            height: self.preferred-height;
+            text: root.title;
+            font-size: 22px;
+            font-weight: 600;
+            horizontal-alignment: center;
+        }
+        d := Muted {
+            y: t.y + t.height + 2px;
+            width: t.width;
+            height: self.preferred-height;
+            text: root.detail;
+            horizontal-alignment: center;
+        }
+        VerticalLayout {
+            y: d.y + d.height + (root.short ? 12px : 18px);
+            height: root.extra + 36px;
+            alignment: end;
+            @children
+        }
+    }
+}

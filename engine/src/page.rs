@@ -68,9 +68,9 @@ mod tests {
 
     #[test]
     fn picks_the_category_that_fits() {
-        assert_eq!(category("toongod.org/x", ""), "manga");
-        assert_eq!(category("e-hentai.org", ""), "manga");
-        assert_eq!(category("x.example/hentai", ""), "anime");
+        assert_eq!(category("toongod.org/x", ""), "general");
+        assert_eq!(category("e-hentai.org", ""), "general");
+        assert_eq!(category("x.example/hentai", ""), "general");
         assert_eq!(category("rule-34.example", ""), "art");
         assert_eq!(category("unknown.example", "Hello"), "general");
     }

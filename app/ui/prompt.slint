@@ -1,15 +1,16 @@
 // Shown over the browser window: a question before a private window, or a reminder after something was closed.
 import { Theme } from "theme.slint";
 import { Words } from "text.slint";
-import { Eye } from "eye.slint";
-import { Btn, Heading, Muted, QuoteText, Quote, Page } from "controls.slint";
+import { Lid } from "lid.slint";
+import { Question } from "question.slint";
+import { Btn, Quote } from "controls.slint";
 
 export enum PromptKind { private-window, page-closed, app-closed }
 
 export component Prompt inherits Window {
     title: Words.app-name;
     icon: @image-url("../assets/haya-guard.svg");
-    background: Theme.bg;
+    background: Theme.ground;
     default-font-family: "Segoe UI";
     no-frame: true;
     always-on-top: true;
@@ -17,48 +18,48 @@ export component Prompt inherits Window {
     in property <Quote> quote;
     in property <int> left;
     callback done(bool);
-    preferred-width: 560px;
+    preferred-width: 640px;
     preferred-height: 480px;
 
-    forward-focus: first;
-    // Scrolls when the browser window is too small for a long reminder
-    Page {
-        pad: 24px;
-        centered: true;
-        HorizontalLayout {
-            alignment: center;
-            VerticalLayout {
-                width: min(620px, root.width - 48px);
-                spacing: 20px;
-                HorizontalLayout { alignment: center; Eye { closed: true; width: 64px; height: 64px; } }
-                QuoteText { quote: root.quote; centered: true; }
-                VerticalLayout {
-                    spacing: 6px;
-                    padding-top: 8px;
-                    Heading {
-                        font-size: 20px;
-                        horizontal-alignment: center;
-                        text: root.kind == PromptKind.private-window ? Words.private-title : root.kind == PromptKind.page-closed ? Words.blocked-title : Words.app-closed-title;
-                    }
-                    Muted {
-                        horizontal-alignment: center;
-                        text: root.kind == PromptKind.private-window ? Words.private-detail : root.kind == PromptKind.page-closed ? Words.blocked-detail : Words.app-closed-detail;
-                    }
+    forward-focus: keys;
+    property <bool> asks: root.kind == PromptKind.private-window;
+    changed left => { if root.left <= 0 && !root.asks { first.focus(); } }
+    lid := Lid {
+        width: 100%;
+        height: 100%;
+        lowered: true;
+        low: q.low;
+        dip: q.dip;
+        thick: q.thick;
+    }
+    keys := FocusScope {
+        forward-focus: first;
+        // Escape means what the first button means: nothing is opened
+        key-pressed(e) => {
+            if e.text == Key.Escape && first.enabled { root.done(false); return accept; }
+            reject
+        }
+        q := Question {
+            width: 100%;
+            height: 100%;
+            quote: root.quote;
+            goal: lid.reach;
+            reach: lid.reach;
+            title: root.asks ? Words.private-title : root.kind == PromptKind.page-closed ? Words.blocked-title : Words.app-closed-title;
+            detail: root.asks ? Words.private-detail : root.kind == PromptKind.page-closed ? Words.blocked-detail : Words.app-closed-detail;
+            HorizontalLayout {
+                alignment: center;
+                spacing: 12px;
+                first := Btn {
+                    primary: true;
+                    text: root.asks ? Words.private-close : Words.close-in(root.left);
+                    enabled: root.asks || root.left <= 0;
+                    clicked => { root.done(false); }
                 }
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 12px;
-                    first := Btn {
-                        primary: true;
-                        text: root.kind == PromptKind.private-window ? Words.private-close : Words.close-in(root.left);
-                        enabled: root.kind == PromptKind.private-window || root.left <= 0;
-                        clicked => { root.done(false); }
-                    }
-                    if root.kind == PromptKind.private-window: Btn {
-                        text: Words.next-in(root.left);
-                        enabled: root.left <= 0;
-                        clicked => { root.done(true); }
-                    }
+                if root.asks: Btn {
+                    text: Words.next-in(root.left);
+                    enabled: root.left <= 0;
+                    clicked => { root.done(true); }
                 }
             }
         }

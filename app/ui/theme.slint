@@ -1,19 +1,31 @@
 import { Palette } from "std-widgets.slint";
 import "../assets/AmiriQuran-Regular.ttf";
 
-// Olive and oil, from docs/mocks/layout.html
+// Olive and oil. The lid is olive in both themes; under a lowered lid there is light.
 export global Theme {
     out property <bool> dark: Palette.color-scheme == ColorScheme.dark;
-    out property <color> bg: dark ? #23290F : #F4F6EE;
-    out property <color> surface: dark ? #303816 : #FFFFFF;
-    out property <color> text: dark ? #F2F4E4 : #20260F;
-    out property <color> muted: dark ? #B9C09A : #5A6244;
-    out property <color> border: dark ? #475222 : #D6DBC6;
-    out property <color> accent: dark ? #E6E48C : #4B5822;
-    out property <color> on-accent: dark ? #20260F : #FFFFFF;
-    out property <color> ok: dark ? #D3DB86 : #4B5822;
-    out property <color> warn: dark ? #F0C36B : #8A5A00;
-    out property <color> danger: dark ? #F2A099 : #A93226;
+    // True where the lid is lowered: Home, the questions and the prompt over the browser
+    in-out property <bool> lit: true;
+
+    out property <color> lid: #424D1E;
+    out property <color> on-lid: #F4F3C4;
+    out property <color> on-lid-muted: #CDD0A0;
+    out property <color> oil: #E6E48C;
+    // The lash line along the edge of the lid
+    out property <color> rim: dark ? #E6E48C : lit ? #23290F : #7C8A45;
+
+    out property <color> ground: dark ? (lit ? #2C3415 : #20260F) : lit ? #E6E48C : #FDFDFA;
+    out property <color> control: dark ? (lit ? #434E24 : #3B451F) : lit ? #D2D072 : #E8EBD8;
+    out property <color> press: dark ? (lit ? #525F2D : #4A5628) : lit ? #C6C465 : #DADFC4;
+    out property <color> field: dark ? #171B0A : lit ? #FDFDFA : #FFFFFF;
+    out property <color> text: dark ? #F1F3E2 : #20260F;
+    out property <color> muted: dark ? (lit ? #C3C9A6 : #B7BE97) : lit ? #4A5226 : #59613F;
+    out property <color> line: dark ? (lit ? #465026 : #3A4320) : lit ? #C9C76C : #DDE1CD;
+    out property <color> edge: dark ? #879065 : lit ? #636C38 : #7F8860;
+    out property <color> accent: dark ? #E6E48C : #424D1E;
+    out property <color> accent-hover: dark ? #D6D478 : #55622A;
+    out property <color> on-accent: dark ? #20260F : #FDFDFA;
+    out property <color> bad: dark ? #F0AC94 : lit ? #7F2A15 : #96371F;
     // False when Windows animations are off
     in property <bool> animate: true;
 }
