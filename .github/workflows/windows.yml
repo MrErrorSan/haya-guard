@@ -14,7 +14,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cargo test --locked --lib
         working-directory: engine
       # The crate comes without a lock file, because it knows nothing about this repository
@@ -28,7 +28,7 @@ jobs:
       - run: choco install minisign -y --no-progress
       - run: powershell -ExecutionPolicy Bypass -File tests\make-test-updates.ps1
       - run: powershell -ExecutionPolicy Bypass -File tests\restore-test.ps1 -Setup build\test-updates\first.exe -Updates build\test-updates -ThrowawayPC
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: setup
           path: build/Haya-Guard-Setup-*.exe
@@ -40,8 +40,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: setup
           path: dist
@@ -63,8 +63,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: setup
           path: dist
