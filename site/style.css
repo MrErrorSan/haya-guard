@@ -70,10 +70,6 @@ h1{font-size:min(7.2vw,16svh,150px);letter-spacing:-.02em;line-height:1}
 .skip{position:absolute;z-index:5;right:var(--side);bottom:9px;font-size:.92rem;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,color .2s}
 .skip.on{opacity:1;visibility:visible}
 .skip.lit{color:var(--oil);--focus:var(--oil)}
-.ptr,.rip{position:absolute;left:0;top:0;z-index:2;opacity:0}
-.ptr{width:26px;height:26px}
-.rip{width:44px;height:44px;margin:-22px 0 0 -22px}
-.rip i{display:block;height:100%;border-radius:50%;border:3px solid var(--olive);opacity:0}
 
 /* Windows. Only these have round corners and a shadow, as in Windows 11. */
 .win{--bg:#F4F6EE;--sur:#fff;--tx:#20260F;--mu:#5A6244;--bd:#D6DBC6;--ac:#4B5822;--on:#fff;position:relative;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:#fff;color:#1F2020;font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;box-shadow:0 0 0 1px rgb(35 41 15/.22),0 14px 34px rgb(35 41 15/.26);text-align:left}
@@ -133,15 +129,15 @@ h1{font-size:min(7.2vw,16svh,150px);letter-spacing:-.02em;line-height:1}
 
 /* Still pictures, for reduced motion and no JavaScript */
 .move .stills{display:none}
-html:not(.move) :is(.steps,.stage .closed,.skip,.dim,.ptr,.rip){display:none}
+html:not(.move) :is(.steps,.stage .closed,.skip,.dim){display:none}
 /* The first picture is the search alone */
 html:not(.move) .scene :is(.blank,.app){display:none}
 html:not(.move) .load{animation:none}
-html:not(.move) .stage{display:flex;flex-direction:column;overflow:clip}
+html:not(.move) .stage{display:flex;flex-direction:column;overflow:clip;min-height:100svh}
 html:not(.move) .stage .lid{position:relative;z-index:2;background:none;padding-bottom:calc(var(--lash) + 40px)}
 html:not(.move) .stage .body{position:absolute;inset:0 0 calc(var(--edge) - 1px);background:var(--olive)}
 html:not(.move) .words{position:relative}
-html:not(.move) .scene{position:relative;order:2;height:min(340px,42vh);margin-top:calc(var(--edge)*-.24)}
+html:not(.move) .scene{position:relative;order:2;flex:1;min-height:min(340px,42vh);margin-top:calc(var(--edge)*-.24)}
 .stills{background:var(--white)}
 .shut+.shot{background:var(--oil)}
 .shot{padding:clamp(56px,8vw,104px) var(--side)}
