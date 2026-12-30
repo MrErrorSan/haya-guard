@@ -1,7 +1,7 @@
 # Makes the setups and signed updates for tests\restore-test.ps1 -Updates, with a key of their own that is thrown away and
 # an address on this PC. Changes nothing outside build\test-updates; what it makes is only for a PC that may be thrown away.
 # Run scripts\make-windows-setup.ps1 first: this takes the window, the watcher and the licences from build\bin.
-# Needs minisign (choco install minisign) besides what that script needs.
+# Needs minisign 2 (winget install jedisct1.minisign) besides what that script needs.
 $ErrorActionPreference = 'Stop'
 if (Get-Service HayaGuard -ErrorAction SilentlyContinue) { throw 'Haya Guard is installed here. Its test updates are only made on a PC that may be thrown away.' }
 $root = Split-Path $PSScriptRoot

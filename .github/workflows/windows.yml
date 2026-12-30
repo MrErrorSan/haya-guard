@@ -24,18 +24,56 @@ jobs:
       - run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
       - run: powershell -ExecutionPolicy Bypass -File scripts\make-windows-setup.ps1
       - run: powershell -ExecutionPolicy Bypass -File tests\setup-rehearsal.ps1
-      - run: powershell -ExecutionPolicy Bypass -File tests\restore-test.ps1 -Setup (Get-Item build\Haya-Guard-Setup-*.exe).FullName -ThrowawayPC
-      - run: choco install minisign -y --no-progress
-      - run: powershell -ExecutionPolicy Bypass -File tests\make-test-updates.ps1
-      - run: powershell -ExecutionPolicy Bypass -File tests\restore-test.ps1 -Setup build\test-updates\first.exe -Updates build\test-updates -ThrowawayPC
       - uses: actions/upload-artifact@v7
         with:
           name: setup
           path: build/Haya-Guard-Setup-*.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bin
+          path: build/bin
+          if-no-files-found: error
+
+  # The built setup, for real: install, repair and removal
+  restore:
+    needs: setup
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: setup
+          path: build
+      - run: powershell -ExecutionPolicy Bypass -File tests\restore-test.ps1 -Setup (Get-Item build\Haya-Guard-Setup-*.exe).FullName -ThrowawayPC
+
+  # Real updates, with setups of their own
+  updates:
+    needs: setup
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: bin
+          path: build/bin
+      - run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      # Chocolatey's minisign is too old
+      - name: Install minisign
+        run: |
+          $zip = "$env:RUNNER_TEMP\minisign.zip"
+          curl.exe -sSfL -o $zip https://github.com/jedisct1/minisign/releases/download/2.0.1/minisign-2.0.1-win64.zip
+          if ((Get-FileHash $zip).Hash -ne 'c96dba875b7b8ad9c0e5f1341182ee1854f03f8b0315dfd7faa39a9770297bf9') { throw 'Not the minisign we know' }
+          Expand-Archive $zip "$env:RUNNER_TEMP\minisign"
+          "$env:RUNNER_TEMP\minisign\minisign-win64\x86_64" >> $env:GITHUB_PATH
+      - run: powershell -ExecutionPolicy Bypass -File tests\make-test-updates.ps1
+      - run: powershell -ExecutionPolicy Bypass -File tests\restore-test.ps1 -Setup build\test-updates\first.exe -Updates build\test-updates -ThrowawayPC
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: setup
+    needs: [setup, restore, updates]
     runs-on: ubuntu-latest
     permissions:
       contents: write
