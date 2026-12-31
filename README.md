@@ -2,12 +2,19 @@
 
 A Windows app that blocks 18+ content and VPN workarounds. It stays out of sight in normal use. When something is blocked, it shows an ayah or hadith and safer alternatives. Sites and searches are never logged.
 
+- Website: <https://mrerrorsan.github.io/haya-guard/>
 - How it works, what is tested and what isn't: [docs/APP-PLAN.md](docs/APP-PLAN.md)
 - Goal, decisions, known gaps and rules for AI agents: [docs/SPEC.md](docs/SPEC.md)
 
 ## Install or update
 
 Download the setup from [Releases](https://github.com/MrErrorSan/haya-guard/releases/latest), run it and accept the administrator prompt. Haya Guard then updates itself: [docs/AUTO-UPDATE.md](docs/AUTO-UPDATE.md). Open **Haya Guard** from the Start menu to block a site, ask to allow one, or change reminders.
+
+Or paste this into PowerShell. It downloads the setup, checks it and opens it:
+
+```powershell
+irm https://raw.githubusercontent.com/MrErrorSan/haya-guard/main/install.ps1 | iex
+```
 
 ## Layers
 
